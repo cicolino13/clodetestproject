@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="de" color-scheme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Prompt Architect — Landingpage-Generator-Prompts auf Elite-Niveau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            body: ['Source Sans 3', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bg: '#0a0a0a',
+            surface: '#141414',
+            border: '#252525',
+            muted: '#6b6b6b',
+            accent: '#c8f169',
+            'accent-dim': '#a3c54f',
+            text: '#ebebeb',
+            'text-dim': '#a0a0a0',
+          },
+          letterSpacing: {
+            tight: '-0.03em',
+            tighter: '-0.04em',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0a0a0a;
+      color: #ebebeb;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* Mesh gradient */
+    .mesh-gradient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(200,241,105,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(100,150,255,0.04) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 60% 30%, rgba(200,241,105,0.03) 0%, transparent 70%);
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -9999px;
+      left: 1rem;
+      background: #c8f169;
+      color: #0a0a0a;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      font-weight: 600;
+      z-index: 9999;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    /* Focus visible */
+    :focus-visible {
+      outline: 2px solid #c8f169;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Staggered fade-in */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .fade-in:nth-child(1) { animation-delay: 0.05s; }
+    .fade-in:nth-child(2) { animation-delay: 0.15s; }
+    .fade-in:nth-child(3) { animation-delay: 0.25s; }
+    .fade-in:nth-child(4) { animation-delay: 0.35s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in, .reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
+    }
+
+    /* Reveal on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Text area */
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      background: #141414;
+      border: 1px solid #252525;
+      border-radius: 14px;
+      color: #ebebeb;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      padding: 1rem 1.25rem;
+      width: 100%;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    textarea:focus {
+      border-color: #c8f169;
+      box-shadow: 0 0 0 3px rgba(200,241,105,0.12);
+      outline: none;
+    }
+    textarea::placeholder { color: #6b6b6b; }
+
+    /* Input */
+    input[type="text"], input[type="email"], select {
+      background: #141414;
+      border: 1px solid #252525;
+      border-radius: 10px;
+      color: #ebebeb;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 0.95rem;
+      padding: 0.65rem 1rem;
+      width: 100%;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus {
+      border-color: #c8f169;
+      box-shadow: 0 0 0 3px rgba(200,241,105,0.12);
+      outline: none;
+    }
+    input::placeholder { color: #6b6b6b; }
+    select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2.5rem; }
+    select option { background: #141414; }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #c8f169;
+      color: #0a0a0a;
+      font-weight: 600;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      padding: 0.8rem 1.75rem;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      touch-action: manipulation;
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { background: #b8e055; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,241,105,0.2); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      color: #ebebeb;
+      font-weight: 500;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      padding: 0.75rem 1.5rem;
+      border-radius: 100px;
+      border: 1px solid #252525;
+      cursor: pointer;
+      font-size: 0.9rem;
+      touch-action: manipulation;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-secondary:hover { border-color: #555; background: rgba(255,255,255,0.04); transform: translateY(-1px); }
+
+    /* Code block */
+    .code-block {
+      background: #0f0f0f;
+      border: 1px solid #252525;
+      border-radius: 16px;
+      padding: 1.5rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: #c8c8c8;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 500px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #333 #0f0f0f;
+      position: relative;
+    }
+
+    /* Card */
+    .card {
+      background: #141414;
+      border: 1px solid #1f1f1f;
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { border-color: #2a2a2a; transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+
+    /* Tag */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(200,241,105,0.1);
+      color: #c8f169;
+      border: 1px solid rgba(200,241,105,0.2);
+      border-radius: 100px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    /* Step badge */
+    .step-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: rgba(200,241,105,0.1);
+      border: 1px solid rgba(200,241,105,0.25);
+      color: #c8f169;
+      font-size: 0.78rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Analysis result panel */
+    #analysisPanel {
+      border-left: 2px solid #c8f169;
+      padding-left: 1.25rem;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(10,10,10,0.3);
+      border-top-color: #0a0a0a;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Option buttons (multiple choice) */
+    .option-btn {
+      background: #141414;
+      border: 1px solid #252525;
+      border-radius: 12px;
+      color: #ebebeb;
+      cursor: pointer;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      touch-action: manipulation;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+      width: 100%;
+    }
+    .option-btn:hover { border-color: #c8f169; background: rgba(200,241,105,0.06); transform: translateX(3px); }
+    .option-btn.selected { border-color: #c8f169; background: rgba(200,241,105,0.1); color: #c8f169; }
+
+    /* Divider */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #252525 20%, #252525 80%, transparent);
+      margin: 4rem 0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+    /* Output section */
+    #outputSection { display: none; }
+    #outputSection.visible { display: block; }
+
+    /* Followup section */
+    #followupSection { display: none; }
+    #followupSection.visible { display: block; }
+
+    /* Copy confirmation */
+    .copy-confirm {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #c8f169;
+      color: #0a0a0a;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 100px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .copy-confirm.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Zum Hauptinhalt springen</a>
+  <div class="mesh-gradient" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 border-b border-[#1a1a1a]">
+    <div class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Logo SVG -->
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#1a1a1a"/>
+          <path d="M8 24 L16 8 L24 24" stroke="#c8f169" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11 19 L21 19" stroke="#c8f169" stroke-width="1.75" stroke-linecap="round" opacity="0.5"/>
+          <circle cx="16" cy="8" r="2" fill="#c8f169">
+            <animate attributeName="opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+        <span class="font-display font-semibold text-[#ebebeb] text-lg tracking-tight">Prompt Architect</span>
+      </div>
+      <span class="tag">Beta</span>
+    </div>
+  </header>
+
+  <main id="main" class="relative z-10">
+
+    <!-- Hero Section -->
+    <section class="max-w-5xl mx-auto px-6 pt-16 pb-12">
+      <div class="fade-in">
+        <div class="tag mb-6">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          KI-gestützter Prompt-Generator
+        </div>
+      </div>
+      <h1 class="font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.08] tracking-tighter text-[#ebebeb] mb-6 fade-in" style="text-wrap: balance;">
+        Aus einer Idee wird ein<br>
+        <em class="text-[#c8f169] not-italic">produktionsreifer</em> Prompt
+      </h1>
+      <p class="text-[#a0a0a0] text-xl max-w-2xl leading-relaxed mb-10 fade-in">
+        Beschreibe dein Produkt in einem Satz. Der Architect analysiert, ergänzt und generiert einen lückenlosen Generator-Prompt — für Claude, ChatGPT oder Gemini.
+      </p>
+
+      <!-- How it works — compact -->
+      <div class="grid grid-cols-3 gap-4 max-w-2xl fade-in" style="animation-delay: 0.3s;">
+        <div class="flex items-start gap-3">
+          <div class="step-badge mt-0.5">1</div>
+          <div>
+            <p class="text-sm font-medium text-[#ebebeb]">Input</p>
+            <p class="text-xs text-[#6b6b6b] mt-0.5">1 Satz genügt</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="step-badge mt-0.5">2</div>
+          <div>
+            <p class="text-sm font-medium text-[#ebebeb]">Analyse</p>
+            <p class="text-xs text-[#6b6b6b] mt-0.5">Strategie & Design</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="step-badge mt-0.5">3</div>
+          <div>
+            <p class="text-sm font-medium text-[#ebebeb]">Prompt</p>
+            <p class="text-xs text-[#6b6b6b] mt-0.5">Copy-paste-fertig</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider max-w-5xl mx-auto px-6"></div>
+
+    <!-- Input Section -->
+    <section class="max-w-5xl mx-auto px-6 pb-16" aria-labelledby="input-heading">
+      <h2 id="input-heading" class="font-display text-2xl font-semibold tracking-tight mb-8 reveal">Dein Produkt beschreiben</h2>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Main Input -->
+        <div class="md:col-span-2 space-y-5 reveal">
+          <div>
+            <label for="productInput" class="block text-sm font-medium text-[#a0a0a0] mb-2">Was ist dein Produkt oder Service?</label>
+            <textarea
+              id="productInput"
+              name="productInput"
+              placeholder="z.B. »Ein KI-gestütztes Tool für Freelancer, das Rechnungen automatisch erstellt und verschickt«"
+              autocomplete="off"
+              spellcheck="true"
+              rows="4"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="targetAction" class="block text-sm font-medium text-[#a0a0a0] mb-2">Gewünschte Aktion</label>
+              <select id="targetAction" name="targetAction">
+                <option value="auto">Automatisch erkennen</option>
+                <option value="optin">Opt-In / Newsletter</option>
+                <option value="demo">Demo buchen</option>
+                <option value="kauf">Kauf / Checkout</option>
+                <option value="download">Download / App</option>
+                <option value="waitlist">Waitlist</option>
+                <option value="kontakt">Kontaktaufnahme</option>
+              </select>
+            </div>
+            <div>
+              <label for="styleHint" class="block text-sm font-medium text-[#a0a0a0] mb-2">Design-Präferenz (optional)</label>
+              <select id="styleHint" name="styleHint">
+                <option value="auto">Automatisch wählen</option>
+                <option value="luxury">Luxury / Refined</option>
+                <option value="technical">Technical / Precise</option>
+                <option value="warm">Warm / Human</option>
+                <option value="editorial">Editorial / Magazine</option>
+                <option value="brutalist">Brutalist / Raw</option>
+                <option value="retro">Retro-Futuristic</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="extraContext" class="block text-sm font-medium text-[#a0a0a0] mb-2">Zusätzlicher Kontext (optional)</label>
+            <input
+              type="text"
+              id="extraContext"
+              name="extraContext"
+              placeholder="z.B. Zielgruppe, Tonalität, Besonderheiten, Preismodell…"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="flex items-center gap-4 pt-2">
+            <button class="btn-primary" id="analyzeBtn" type="button" onclick="handleAnalyze()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              Prompt generieren
+            </button>
+            <button class="btn-secondary" type="button" onclick="resetAll()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Zurücksetzen
+            </button>
+          </div>
+        </div>
+
+        <!-- Context sidebar -->
+        <aside class="space-y-4 reveal" aria-label="Was der Architect analysiert">
+          <div class="card">
+            <h3 class="text-sm font-semibold text-[#ebebeb] mb-3 flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c8f169" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              5-Schritte-Analyse
+            </h3>
+            <ul class="space-y-2 text-xs text-[#6b6b6b]">
+              <li class="flex gap-2"><span class="text-[#c8f169] font-semibold shrink-0">01</span> Input dekodieren</li>
+              <li class="flex gap-2"><span class="text-[#c8f169] font-semibold shrink-0">02</span> Strategischen Hebel finden</li>
+              <li class="flex gap-2"><span class="text-[#c8f169] font-semibold shrink-0">03</span> Design-Richtung wählen</li>
+              <li class="flex gap-2"><span class="text-[#c8f169] font-semibold shrink-0">04</span> Sektionen priorisieren</li>
+              <li class="flex gap-2"><span class="text-[#c8f169] font-semibold shrink-0">05</span> Lücken auffüllen</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="text-sm font-semibold text-[#ebebeb] mb-3 flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c8f169" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Anti-Slop-Garantie
+            </h3>
+            <ul class="space-y-2 text-xs text-[#6b6b6b]">
+              <li class="flex gap-2 items-start"><span class="text-[#c8f169] shrink-0 mt-0.5">✓</span> Keine KI-Klischee-Texte</li>
+              <li class="flex gap-2 items-start"><span class="text-[#c8f169] shrink-0 mt-0.5">✓</span> Kein lila Neon auf Weiß</li>
+              <li class="flex gap-2 items-start"><span class="text-[#c8f169] shrink-0 mt-0.5">✓</span> SVG-First (kein img-Tag)</li>
+              <li class="flex gap-2 items-start"><span class="text-[#c8f169] shrink-0 mt-0.5">✓</span> Accessibility-konform</li>
+              <li class="flex gap-2 items-start"><span class="text-[#c8f169] shrink-0 mt-0.5">✓</span> Distinktive Typografie</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Follow-up Question Section (optional, shown when needed) -->
+    <section id="followupSection" class="max-w-5xl mx-auto px-6 pb-12" aria-labelledby="followup-heading" aria-live="polite">
+      <div class="card border-[#c8f169]/20">
+        <h2 id="followup-heading" class="font-display text-xl font-semibold tracking-tight mb-2 text-[#ebebeb]">Eine kurze Rückfrage</h2>
+        <p id="followupQuestion" class="text-[#a0a0a0] text-sm mb-5"></p>
+        <div id="followupOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+        <div class="flex gap-3">
+          <button class="btn-primary" type="button" onclick="submitFollowup()">
+            Prompt jetzt generieren
+          </button>
+          <button class="btn-secondary" type="button" onclick="skipFollowup()">Überspringen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Output Section -->
+    <section id="outputSection" class="max-w-5xl mx-auto px-6 pb-20" aria-labelledby="output-heading" aria-live="polite">
+      <div class="section-divider"></div>
+
+      <!-- Strategic lever -->
+      <div class="mb-8 reveal" id="strategicLeverPanel">
+        <div class="tag mb-4">Analyse</div>
+        <h2 id="output-heading" class="font-display text-2xl font-semibold tracking-tight mb-4">Strategischer Hebel</h2>
+        <div id="analysisPanel" class="text-[#a0a0a0] leading-relaxed"></div>
+      </div>
+
+      <!-- Prompt output -->
+      <div class="reveal mb-8" id="promptOutputPanel">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-semibold tracking-tight">Dein Generator-Prompt</h3>
+          <button class="btn-secondary text-sm" type="button" onclick="copyPrompt()" id="copyBtn" aria-label="Prompt in Zwischenablage kopieren">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            Kopieren
+          </button>
+        </div>
+        <div class="relative">
+          <pre id="promptOutput" class="code-block"></pre>
+          <span id="copyConfirm" class="copy-confirm" aria-live="polite">Kopiert!</span>
+        </div>
+      </div>
+
+      <!-- Adjustments notice -->
+      <div id="adjustmentsPanel" class="card mb-8 reveal border-amber-500/20" style="display:none;">
+        <div class="flex gap-3">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" class="shrink-0 mt-0.5" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><circle cx="12" cy="17" r="1" fill="#f59e0b"/></svg>
+          <div>
+            <p class="text-sm font-semibold text-[#ebebeb] mb-1">Diese Stellen im Prompt anpassen</p>
+            <ul id="adjustmentsList" class="text-sm text-[#a0a0a0] space-y-1 list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next steps -->
+      <div class="reveal">
+        <h3 class="font-display text-xl font-semibold tracking-tight mb-5">Nächste Schritte</h3>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <button class="card text-left hover:border-[#c8f169]/30 cursor-pointer" type="button" onclick="generatePage()">
+            <div class="flex items-start gap-3">
+              <div class="step-badge shrink-0">A</div>
+              <div>
+                <p class="font-semibold text-[#ebebeb] text-sm">Seite hier generieren</p>
+                <p class="text-xs text-[#6b6b6b] mt-1">Basierend auf dem Prompt direkt eine HTML-Seite erstellen</p>
+              </div>
+            </div>
+          </button>
+          <button class="card text-left hover:border-[#c8f169]/30 cursor-pointer" type="button" onclick="sharpenCopy()">
+            <div class="flex items-start gap-3">
+              <div class="step-badge shrink-0">B</div>
+              <div>
+                <p class="font-semibold text-[#ebebeb] text-sm">Texte nachschärfen</p>
+                <p class="text-xs text-[#6b6b6b] mt-1">Headlines, CTAs und Bodycopy strategisch optimieren</p>
+              </div>
+            </div>
+          </button>
+          <button class="card text-left hover:border-[#c8f169]/30 cursor-pointer" type="button" onclick="imagePrompts()">
+            <div class="flex items-start gap-3">
+              <div class="step-badge shrink-0">C</div>
+              <div>
+                <p class="font-semibold text-[#ebebeb] text-sm">Bild-Prompts erstellen</p>
+                <p class="text-xs text-[#6b6b6b] mt-1">Fotorealistische Bildgenerierungs-Prompts für die Seite</p>
+              </div>
+            </div>
+          </button>
+          <button class="card text-left hover:border-[#c8f169]/30 cursor-pointer" type="button" onclick="techStack()">
+            <div class="flex items-start gap-3">
+              <div class="step-badge shrink-0">D</div>
+              <div>
+                <p class="font-semibold text-[#ebebeb] text-sm">Live-Deployment besprechen</p>
+                <p class="text-xs text-[#6b6b6b] mt-1">Tech-Stack für echtes Deployment auswählen</p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="max-w-5xl mx-auto px-6 py-16 border-t border-[#1a1a1a]" aria-labelledby="features-heading">
+      <h2 id="features-heading" class="font-display text-3xl font-semibold tracking-tighter mb-2 reveal" style="text-wrap: balance;">Warum andere Prompts nicht reichen</h2>
+      <p class="text-[#6b6b6b] mb-12 reveal">Der Unterschied zwischen einem mittelmäßigen Ergebnis und einer Seite, die konvertiert.</p>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="card reveal">
+          <div class="mb-4" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="rgba(200,241,105,0.1)"/>
+              <path d="M8 16h3l3-6 4 12 3-9 2 3h3" stroke="#c8f169" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-[#ebebeb] mb-2">Strategischer Rahmen</h3>
+          <p class="text-[#6b6b6b] text-sm leading-relaxed">Kein blindes Generieren. Der Architect identifiziert deinen Kern-Engpass (Trust, Clarity, Urgency, Complexity, Price) und priorisiert Sektionen danach.</p>
+        </div>
+
+        <div class="card reveal" style="transition-delay: 0.1s;">
+          <div class="mb-4" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="rgba(200,241,105,0.1)"/>
+              <circle cx="16" cy="16" r="7" stroke="#c8f169" stroke-width="1.5"/>
+              <path d="M16 12v4l3 2" stroke="#c8f169" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-[#ebebeb] mb-2">Vollständige Texte</h3>
+          <p class="text-[#6b6b6b] text-sm leading-relaxed">Der Prompt enthält konkrete Headlines, CTAs und Body-Copy — keine Platzhalter wie »schreib einen guten Text«. Die Ziel-KI hat alles, was sie braucht.</p>
+        </div>
+
+        <div class="card reveal" style="transition-delay: 0.2s;">
+          <div class="mb-4" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="rgba(200,241,105,0.1)"/>
+              <path d="M10 22l12-12M10 10h12v12" stroke="#c8f169" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-[#ebebeb] mb-2">Design-Qualität</h3>
+          <p class="text-[#6b6b6b] text-sm leading-relaxed">Spezifische Font-Pairings, Hex-Farbpaletten, Anti-Slop-Regeln, SVG-First-Mandat und Accessibility-Standards sind im Prompt verankert.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="max-w-5xl mx-auto px-6 pb-20" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="font-display text-2xl font-semibold tracking-tight mb-6 reveal">Häufige Fragen</h2>
+      <div class="space-y-2 max-w-2xl">
+        <details class="card reveal group" style="padding: 1.25rem 1.5rem;">
+          <summary class="font-medium text-[#ebebeb] cursor-pointer flex items-center justify-between list-none" style="touch-action: manipulation;">
+            Für welche KIs funktioniert der generierte Prompt?
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2" class="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="text-[#6b6b6b] text-sm mt-3 leading-relaxed">Der Prompt ist für Claude Artifacts, ChatGPT Canvas und Google Gemini optimiert — aber er funktioniert mit jeder KI, die vollständige HTML-Seiten rendern kann.</p>
+        </details>
+        <details class="card reveal group" style="padding: 1.25rem 1.5rem;">
+          <summary class="font-medium text-[#ebebeb] cursor-pointer flex items-center justify-between list-none" style="touch-action: manipulation;">
+            Brauche ich technisches Wissen?
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2" class="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="text-[#6b6b6b] text-sm mt-3 leading-relaxed">Nein. Ein Satz über dein Produkt reicht. Der Architect füllt alle fehlenden Informationen mit intelligenten Defaults auf und weist dich auf Stellen hin, die du personalisieren solltest.</p>
+        </details>
+        <details class="card reveal group" style="padding: 1.25rem 1.5rem;">
+          <summary class="font-medium text-[#ebebeb] cursor-pointer flex items-center justify-between list-none" style="touch-action: manipulation;">
+            Was ist das SVG-First-Mandat?
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2" class="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="text-[#6b6b6b] text-sm mt-3 leading-relaxed">KI-generierte Seiten scheitern oft an fehlenden Bildern (broken img-Tags). Das SVG-First-Mandat im Prompt verhindert das, indem es die Ziel-KI anweist, ausschließlich handcodierte Inline-SVGs zu verwenden.</p>
+        </details>
+        <details class="card reveal group" style="padding: 1.25rem 1.5rem;">
+          <summary class="font-medium text-[#ebebeb] cursor-pointer flex items-center justify-between list-none" style="touch-action: manipulation;">
+            Kann ich den Prompt vor der Nutzung bearbeiten?
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2" class="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="text-[#6b6b6b] text-sm mt-3 leading-relaxed">Ja, und das wird empfohlen. Der Prompt markiert mit ⚠️ ANPASSEN: alle Stellen, die personalisierte Informationen erfordern (z.B. echter Firmenname, reale Testimonials, konkreter Preis).</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#1a1a1a] relative z-10">
+    <div class="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-[#6b6b6b] text-sm">Prompt Architect — Elite Landing Page Prompts</p>
+      <p class="text-[#3a3a3a] text-xs">Anti-Slop by Design</p>
+    </div>
+  </footer>
+
+  <script>
+    // ─── State ────────────────────────────────────────────────────────────────
+    let state = {
+      product: '',
+      action: 'auto',
+      style: 'auto',
+      extra: '',
+      followupAnswer: '',
+      followupQuestion: '',
+      generatedPrompt: '',
+      analysis: '',
+      adjustments: [],
+    };
+
+    // ─── Scroll reveal ────────────────────────────────────────────────────────
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+    function setLoading(btn, loading) {
+      if (loading) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner"></span> Analysiere…`;
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg> Prompt generieren`;
+      }
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+
+    // ─── Analysis Engine ──────────────────────────────────────────────────────
+    function analyzeInput(product, action, style, extra) {
+      const combined = (product + ' ' + extra).toLowerCase();
+
+      // Detect language
+      const isGerman = /[äöüß]/.test(product + extra) ||
+        /(\bich\b|\bwir\b|\bfür\b|\bein\b|\beine\b|\bdas\b|\bdie\b|\bder\b|\bund\b|\bmit\b|\bvon\b|\bist\b)/.test(combined);
+
+      // Detect industry/category
+      const isSaaS = /saas|software|app|tool|plattform|dashboard|api|crm|erp/.test(combined);
+      const isHealth = /gesundheit|health|fitness|coach|ernährung|mental|wellness|yoga|therapie/.test(combined);
+      const isFinance = /finanz|geld|bank|invest|kredit|steuer|buchhaltung|rechnung|payment/.test(combined);
+      const isCreative = /agentur|design|kreativ|kunst|foto|video|branding/.test(combined);
+      const isDev = /developer|entwickler|api|code|devtool|framework|open.?source/.test(combined);
+      const isEducation = /kurs|lernen|education|coaching|training|workshop|schule|online.?kurs/.test(combined);
+      const isEcom = /shop|produkt|kaufen|mode|fashion|lifestyle/.test(combined);
+
+      // Detect gap
+      let gap = 'clarity'; // default
+      if (/neu|launch|startup|beta|waitlist/.test(combined)) gap = 'trust';
+      if (/komplex|erklärbedürftig|multi|enterprise|integration/.test(combined)) gap = 'complexity';
+      if (/teuer|preis|günstig|kostenlos|premium|invest/.test(combined)) gap = 'price';
+      if (/jetzt|sofort|limited|exklusiv|früh/.test(combined)) gap = 'urgency';
+
+      // Determine style
+      let chosenStyle = style;
+      if (chosenStyle === 'auto') {
+        if (isDev) chosenStyle = 'technical';
+        else if (isHealth || isEducation) chosenStyle = 'warm';
+        else if (isCreative) chosenStyle = 'brutalist';
+        else if (isEcom && !isSaaS) chosenStyle = 'luxury';
+        else if (isFinance) chosenStyle = 'luxury';
+        else chosenStyle = 'technical';
+      }
+
+      // Determine action
+      let chosenAction = action;
+      if (chosenAction === 'auto') {
+        if (/demo|buchen|call|meeting/.test(combined)) chosenAction = 'demo';
+        else if (/download|app store|google play/.test(combined)) chosenAction = 'download';
+        else if (/waitlist|beta/.test(combined)) chosenAction = 'waitlist';
+        else if (/shop|kaufen|bestellen/.test(combined)) chosenAction = 'kauf';
+        else chosenAction = 'optin';
+      }
+
+      return { gap, chosenStyle, chosenAction, isGerman, isSaaS, isHealth, isDev, isFinance };
+    }
+
+    function getFollowupQuestion(analysis) {
+      const { gap, chosenStyle, isSaaS, isHealth, isDev } = analysis;
+      if (gap === 'trust') {
+        return {
+          question: 'Gibt es bereits Social Proof — oder bist du gerade im Launch-Modus?',
+          options: [
+            { label: '🎯 Launch-Modus', desc: 'Noch keine Testimonials — wir bauen Glaubwürdigkeit anders auf (Zahlen, Prozesse, Garantien)' },
+            { label: '⭐ Erste Testimonials', desc: 'Ich habe 2-5 Kunden-Stimmen, die ich einbauen kann' },
+            { label: '🏆 Etabliert', desc: 'Logos, Case Studies und Bewertungen vorhanden' },
+            { label: '🔢 Zahlen & Metriken', desc: 'Starke KPIs wie »10.000 Nutzer« oder »98% Zufriedenheit«' },
+          ]
+        };
+      }
+      if (gap === 'price' || isSaaS) {
+        return {
+          question: 'Wie ist das Preismodell aufgebaut?',
+          options: [
+            { label: '💳 Freemium', desc: 'Kostenloses Basisangebot + bezahlte Upgrades' },
+            { label: '📅 Abo / Monatlich', desc: 'Subscription-Modell (z.B. 29€/Monat)' },
+            { label: '🎯 Einmalzahlung', desc: 'Einmalige Lizenz oder Kaufpreis' },
+            { label: '📞 Auf Anfrage', desc: 'Enterprise / Custom Pricing' },
+          ]
+        };
+      }
+      if (isHealth) {
+        return {
+          question: 'Was ist das Kernversprechen — Transformation oder Begleitung?',
+          options: [
+            { label: '🚀 Transformation', desc: 'Messbare Ergebnisse in X Wochen' },
+            { label: '🤝 Begleitung', desc: 'Langfristige Unterstützung und Community' },
+            { label: '📚 Wissen', desc: 'Kurse, Methoden, Techniken' },
+            { label: '🔬 Wissenschaft', desc: 'Evidence-based, klinisch validiert' },
+          ]
+        };
+      }
+      return {
+        question: 'Wer ist die primäre Zielgruppe?',
+        options: [
+          { label: '👤 Einzelpersonen', desc: 'B2C — Endkunden und Privatpersonen' },
+          { label: '🏢 KMU', desc: 'B2B — Kleine und mittelgroße Unternehmen' },
+          { label: '🏛️ Enterprise', desc: 'B2B — Großunternehmen, Konzerne' },
+          { label: '💻 Developer', desc: 'Technische Nutzer, Developer, Teams' },
+        ]
+      };
+    }
+
+    // ─── Style Configs ────────────────────────────────────────────────────────
+    const styleConfigs = {
+      technical: {
+        label: 'Technical / Precise',
+        fonts: 'Space Mono + Satoshi',
+        fontLink: "https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Satoshi:wght@300;400;500;700&display=swap",
+        palette: 'Dunkel: #0d0d0d Hintergrund, #c8f169 Akzent (sparsam), #1e1e1e Surfaces, #e0e0e0 Text',
+        bg: 'dark',
+        mood: 'präzise, datengetrieben, technisch vertrauenswürdig',
+      },
+      luxury: {
+        label: 'Luxury / Refined',
+        fonts: 'Instrument Serif + Geist Sans',
+        fontLink: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap",
+        palette: '#fafaf8 Hintergrund, #18181b Text, #a07850 Goldakzent (sparsam), #f0ede8 Surfaces',
+        bg: 'light',
+        mood: 'exklusiv, zeitlos, editorial',
+      },
+      warm: {
+        label: 'Warm / Human',
+        fonts: 'Fraunces + Source Sans 3',
+        fontLink: "https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;1,400&family=Source+Sans+3:wght@300;400;500&display=swap",
+        palette: '#fffbf5 Hintergrund, #2d2013 Text, #e8845a Warmakzent, #f5ede0 Surfaces',
+        bg: 'light',
+        mood: 'menschlich, empathisch, einladend',
+      },
+      editorial: {
+        label: 'Editorial / Magazine',
+        fonts: 'Playfair Display + DM Sans',
+        fontLink: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap",
+        palette: '#f8f8f6 Hintergrund, #111110 Text, #d32f2f Akzent (sparsam), #eeeeec Surfaces',
+        bg: 'light',
+        mood: 'stark typografisch, asymmetrisch, meinungsstark',
+      },
+      brutalist: {
+        label: 'Brutalist / Raw',
+        fonts: 'Bricolage Grotesque + Libre Franklin',
+        fontLink: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&family=Libre+Franklin:wght@300;400;700&display=swap",
+        palette: '#f5f5f0 Hintergrund, #0a0a0a Text, #ff3300 Akzent, harte Borders 2px solid #0a0a0a',
+        bg: 'light',
+        mood: 'provokativ, unvermittelt, unverwechselbar',
+      },
+      retro: {
+        label: 'Retro-Futuristic',
+        fonts: 'Syne + Inter Tight',
+        fontLink: "https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter+Tight:wght@300;400;500&display=swap",
+        palette: '#1a0a2e Hintergrund, #e8d5b7 Text, #ff9f43 Retro-Orange, #4a90d9 Retro-Blau',
+        bg: 'dark',
+        mood: 'nostalgisch-futuristisch, verspielt, kulturell aufgeladen',
+      },
+    };
+
+    const gapConfigs = {
+      trust: {
+        label: 'Trust-Gap',
+        desc: 'Die Zielgruppe kennt dich noch nicht. Der Hebel ist Glaubwürdigkeit — Social Proof, konkrete Zahlen und transparente Prozesse müssen in den Vordergrund.',
+        sections: ['Hero + CTA', 'Social Proof Bar (Logos, Metriken)', 'How it Works (3 Schritte)', 'Testimonials', 'FAQ', 'Final CTA'],
+      },
+      clarity: {
+        label: 'Clarity-Gap',
+        desc: 'Das Wertversprechen ist in 5 Sekunden nicht klar. Der Hebel ist Klarheit — eine messerscharfe Hero-Headline und ein visueller 3-Schritte-Erklärer sind entscheidend.',
+        sections: ['Hero + CTA', 'Problem/Pain', 'How it Works (3 Schritte)', 'Features (Bento-Grid)', 'FAQ', 'Final CTA'],
+      },
+      complexity: {
+        label: 'Complexity-Gap',
+        desc: 'Das Produkt ist erklärungsbedürftig. Der Hebel ist Vereinfachung — der Prozess muss radikal simplifiziert dargestellt werden, bevor Funktionen gezeigt werden.',
+        sections: ['Hero + CTA', 'Problem/Pain', 'How it Works (dominant)', 'Features (Bento-Grid)', 'Testimonials', 'FAQ (ausführlich)', 'Final CTA'],
+      },
+      price: {
+        label: 'Price-Gap',
+        desc: 'Der Preis wirkt im Verhältnis hoch. Der Hebel ist ROI-Argumentation — Einsparungen, Vergleiche und Garantien müssen den wahrgenommenen Wert erhöhen.',
+        sections: ['Hero + CTA', 'Social Proof Bar', 'Features (Bento-Grid)', 'Pricing (mit Vergleich)', 'Testimonials / Case Study', 'FAQ', 'Final CTA'],
+      },
+      urgency: {
+        label: 'Urgency-Gap',
+        desc: 'Es gibt keinen Grund, jetzt zu handeln. Der Hebel ist Dringlichkeit — begrenzte Verfügbarkeit, Zeitfenster oder exklusive Frühzugang-Vorteile schaffen Entscheidungsdruck.',
+        sections: ['Hero + CTA (mit Urgency-Element)', 'Social Proof Bar', 'Features (Bento-Grid)', 'Scarcity/Zeitdruck-Sektion', 'Testimonials', 'Final CTA (Urgency)'],
+      },
+    };
+
+    // ─── Prompt Builder ───────────────────────────────────────────────────────
+    function buildPrompt(product, analysis, followupAnswer, extra) {
+      const { gap, chosenStyle, chosenAction } = analysis;
+      const sc = styleConfigs[chosenStyle] || styleConfigs.technical;
+      const gc = gapConfigs[gap] || gapConfigs.clarity;
+
+      const ctaMap = {
+        optin: 'Jetzt kostenlos anmelden',
+        demo: 'Demo buchen',
+        kauf: 'Jetzt kaufen',
+        download: 'App herunterladen',
+        waitlist: 'Auf Warteliste setzen',
+        kontakt: 'Kontakt aufnehmen',
+      };
+      const ctaText = ctaMap[chosenAction] || 'Jetzt starten';
+
+      const adjustments = [];
+      if (!product.match(/[A-Z][a-z]+\s+[A-Z]/)) adjustments.push('Produktname: Ersetze den Platzhalter durch deinen echten Markennamen');
+      if (!extra.match(/\d+[€$£]|\d+%|\d+\s*(nutzer|user|kunden)/i)) adjustments.push('Zahlen & Metriken: Trage echte Kennzahlen ein (Nutzerzahl, Wachstum, Ergebnis)');
+      if (!extra.match(/testimonial|bewertung|zitat|kunde sagt/i)) adjustments.push('Testimonials: Füge 2-3 echte Kunden-Zitate mit Name und Rolle ein');
+      if (!extra.match(/preis|€|\$/)) adjustments.push('Preis: Falls du ein konkretes Preismodell hast, trage es ein');
+
+      const sections = gc.sections.map((s, i) => `  ${i + 1}. ${s}`).join('\n');
+
+      return `Handle als Senior Frontend Engineer mit 12 Jahren Erfahrung und dem ästhetischen Urteil eines Art Directors.
+
+Baue eine vollständige, produktionsreife HTML-Landingpage für folgendes Produkt:
+⚠️ ANPASSEN: ${product || '[Dein Produkt beschreiben]'}
+${followupAnswer ? `Zusatzinfo: ${followupAnswer}` : ''}
+${extra ? `Kontext: ${extra}` : ''}
+
+═══════════════════════════════════════
+STRATEGIE: ${gc.label}
+═══════════════════════════════════════
+${gc.desc}
+
+Pflicht-Sektionen in dieser Reihenfolge:
+${sections}
+
+═══════════════════════════════════════
+TYPOGRAFIE & DESIGN-SYSTEM
+═══════════════════════════════════════
+Stil: ${sc.label} — ${sc.mood}
+Font-Pairing: ${sc.fonts}
+Google Fonts: ${sc.fontLink}
+
+Farbpalette: ${sc.palette}
+
+CSS Custom Properties auf :root definieren:
+  --font-display: [Display Font], serif/sans-serif
+  --font-body: [Body Font], system-ui, sans-serif
+  --color-bg: [Hintergrundfarbe]
+  --color-text: [Textfarbe]
+  --color-accent: [Akzentfarbe, SEHR sparsam einsetzen]
+  --color-surface: [Card-/Sections-Farbe]
+  --color-border: [Border-Farbe]
+
+Headlines:
+  font-family: var(--font-display)
+  letter-spacing: -0.03em bis -0.04em
+  line-height: 1.08
+  text-wrap: balance
+  font-size: clamp(2.5rem, 6vw, 4.5rem) für Hero
+
+Body Text:
+  font-family: var(--font-body)
+  line-height: 1.65
+  max-width: 65ch
+
+Zahlen & Preise: font-variant-numeric: tabular-nums
+
+═══════════════════════════════════════
+KONKRETE TEXTE (ALLE ANPASSEN)
+═══════════════════════════════════════
+Hero Headline: ⚠️ ANPASSEN: [Formuliere eine messerscharfe, benefit-orientierte Headline in max. 8 Wörtern — kein Jargon, keine KI-Klischees]
+Hero Subline: ⚠️ ANPASSEN: [1-2 Sätze, die das WARUM hinter dem WAS erklären — konkret, nicht generisch]
+CTA-Button: "${ctaText}"
+Social Proof Zeile: ⚠️ ANPASSEN: z.B. »Bereits von [X]+ Teams genutzt« oder »[X] Minuten bis zum ersten Ergebnis«
+
+Problem-Statement:
+⚠️ ANPASSEN: Beschreibe den spezifischen Schmerz der Zielgruppe in 1 Satz — ohne Lösung zu nennen. Empathisch, direkt, erkennbar.
+
+Feature-Headlines (3-4 Features):
+⚠️ ANPASSEN: Feature-Namen als Benefit formulieren (nicht "KI-Analyse" sondern "Sieh in 30 Sekunden, was sonst Stunden dauert")
+
+How it Works (3 Schritte):
+Schritt 1: ⚠️ ANPASSEN: [Verb + konkretes Objekt, z.B. "Produkt in einem Satz beschreiben"]
+Schritt 2: ⚠️ ANPASSEN: [Verb + Prozess, z.B. "Architect analysiert und ergänzt automatisch"]
+Schritt 3: ⚠️ ANPASSEN: [Verb + Ergebnis, z.B. "Prompt kopieren und in Sekunden rendern"]
+
+Testimonials (2-3):
+⚠️ ANPASSEN: Echte Zitate, Name, Rolle, Unternehmen. Format: direkte Rede, spezifisches Ergebnis nennen.
+
+FAQ (4-6 echte Einwände der Zielgruppe):
+⚠️ ANPASSEN: Formuliere die häufigsten Zweifel als Fragen und beantworte sie ehrlich.
+
+Final CTA Headline: ⚠️ ANPASSEN: [Handlungsorientiert, z.B. "Starte heute — in unter 5 Minuten einsatzbereit"]
+
+═══════════════════════════════════════
+TECHNISCHES GERÜST
+═══════════════════════════════════════
+- Tailwind CSS via CDN: <script src="https://cdn.tailwindcss.com"><\/script>
+- Tailwind Config inline im <script> Block mit Custom Colors und Fonts
+- Google Fonts via <link> mit rel="preconnect"
+- Vanilla JS am Ende des <body> (kein Framework)
+- <meta name="theme-color"> passend zum Hintergrund
+- color-scheme: ${sc.bg} auf <html>
+- scroll-behavior: smooth auf html
+
+Hintergrund-Atmosphäre (NICHT einfarbig!):
+- SVG <filter> mit feTurbulence für subtile Noise-Textur
+- Radiale Gradients an strategischen Positionen (sehr subtil, opacity 0.04-0.08)
+- Grain-Overlay via mix-blend-mode: overlay (opacity: 0.02-0.04)
+
+═══════════════════════════════════════
+SVG-FIRST-MANDAT (ABSOLUT PFLICHT)
+═══════════════════════════════════════
+VERBOT: Kein einziges <img> Tag. Keine externen URLs. Kein Base64. Kein placehold.it.
+
+Hero-Visual: Handcodiertes Inline-SVG, thematisch zum Produkt passend.
+  - Mindestens 15 SVG-Elemente
+  - Subtile <animate> Elemente für Leben (opacity, transform, stroke-dashoffset)
+  - Keine generischen Kreise und Linien — das Visual soll das Produkt andeuten
+
+Icons: Inline-SVG im Lucide-Stil (stroke-width="1.5", fill="none", currentColor)
+Dekorative SVGs: aria-hidden="true"
+
+═══════════════════════════════════════
+MOTION & INTERAKTIONEN
+═══════════════════════════════════════
+- Page Load: Staggered fade-in via CSS-Animationen mit inkrementellen animation-delay (0.05s, 0.15s, 0.25s…)
+- Scroll-Reveals: IntersectionObserver in Vanilla JS (nicht jQuery)
+- NUR transform und opacity animieren — nie transition: all
+- Jeder Button/Link: expliziter Hover-State (transform: translateY(-2px) + Schatten)
+- Cards on hover: translateY(-4px) + verstärkter box-shadow
+- @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+═══════════════════════════════════════
+ACCESSIBILITY (NICHT OPTIONAL)
+═══════════════════════════════════════
+- Skip-Link: <a href="#main"> als erstes Element im body
+- Semantische Struktur: <header>, <main>, <section>, <footer>, <nav>
+- Heading-Hierarchie: Kein Level überspringen (h1 → h2 → h3)
+- <button> für Aktionen, <a href> für Navigation (NIEMALS div onClick)
+- :focus-visible Ring auf ALLEN interaktiven Elementen (2px solid Akzentfarbe, offset 3px)
+- Icon-only Buttons: aria-label Attribut
+- Formulare: <label for>, korrekte type-Attribute, autocomplete
+- touch-action: manipulation auf Buttons und Links
+- Alle dekorativen SVGs: aria-hidden="true"
+- <details> + <summary> für FAQ (kein Custom-Accordion in JS)
+- Schema.org FAQPage JSON-LD im <head>
+
+═══════════════════════════════════════
+VERBOTENE PATTERNS (ANTI-SLOP)
+═══════════════════════════════════════
+VERBOTENE TEXTE — Diese Wörter kommen NICHT vor:
+  revolutionär, bahnbrechend, nahtlos, leistungsstark, robust, skalierbar,
+  state-of-the-art, erstklassig, game-changer, auf ein neues Level heben,
+  Reise, Ökosystem (metaphorisch), Paradigmenwechsel, KI-gestützt (als leerer Claim),
+  das Beste, einzigartig (ohne Beleg), einfach, reibungslos
+
+VERBOTENE VISUALS:
+  - Lila-Neon-Gradients auf weißem Hintergrund
+  - 3 identische Boxen mit Icon-Headline-Text-Struktur (generische Card-Grids)
+  - Symmetrische, vorhersehbare Layouts ohne Charakter
+  - Übermäßige Emojis als Ersatz für echtes Design
+
+VERBOTENE FONTS (als einzige Wahl):
+  Inter, Roboto, Arial, system-ui allein — immer mit Display-Font paaren
+
+VERBOTENE CSS:
+  - transition: all → explizite Properties auflisten
+  - outline: none → :focus-visible Ring stattdessen
+  - div[onClick] → <button> oder <a>
+
+═══════════════════════════════════════
+ABSCHLUSS-CHECKLISTE (vor Output prüfen)
+═══════════════════════════════════════
+Prüfe deinen Code auf folgende Punkte — bevor du ihn ausgibst:
+[ ] Enthält die Seite KEIN einziges <img> Tag?
+[ ] Hat jede Section mindestens padding: 6rem 0 (Desktop)?
+[ ] Ist das SVG Hero-Visual thematisch zum Produkt passend und einzigartig?
+[ ] Sind alle interaktiven Elemente mit :focus-visible ausgestattet?
+[ ] Ist @media (prefers-reduced-motion) implementiert?
+[ ] Sind die Farben aus der definierten Palette (kein fremdes Lila oder generisches Blau)?
+[ ] Ist die Font-Pairing-Regel eingehalten (kein Inter allein)?
+[ ] Enthält der Code keine verbotenen Texte (revolutionär, nahtlos etc.)?
+[ ] Sind alle Placeholder-Texte realistisch und nicht generisch?
+[ ] Ist transition: all nirgendwo verwendet?
+[ ] Ist der HTML-Output vollständig (vom DOCTYPE bis zum schließenden </html>)?
+[ ] Gibt es eine Skip-Link-Navigation?
+
+═══════════════════════════════════════
+Aktiviere dein Code-Vorschaufenster und rendere jetzt die vollständige Landingpage.
+Ausgabe: Nur vollständiger HTML-Code — keine Erklärungen davor oder danach.
+═══════════════════════════════════════`;
+    }
+
+    // ─── Main flow ────────────────────────────────────────────────────────────
+    function handleAnalyze() {
+      const product = document.getElementById('productInput').value.trim();
+      if (!product) {
+        document.getElementById('productInput').focus();
+        document.getElementById('productInput').style.borderColor = '#ef4444';
+        setTimeout(() => document.getElementById('productInput').style.borderColor = '', 2000);
+        return;
+      }
+
+      state.product = product;
+      state.action = document.getElementById('targetAction').value;
+      state.style = document.getElementById('styleHint').value;
+      state.extra = document.getElementById('extraContext').value.trim();
+
+      const btn = document.getElementById('analyzeBtn');
+      setLoading(btn, true);
+
+      // Simulate analysis delay for UX
+      setTimeout(() => {
+        setLoading(btn, false);
+
+        const analysis = analyzeInput(state.product, state.action, state.style, state.extra);
+        state.analysis = analysis;
+
+        // Show follow-up question
+        const fq = getFollowupQuestion(analysis);
+        state.followupQuestion = fq.question;
+
+        const questionEl = document.getElementById('followupQuestion');
+        questionEl.textContent = fq.question;
+
+        const optionsEl = document.getElementById('followupOptions');
+        optionsEl.innerHTML = '';
+        fq.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.type = 'button';
+          btn.innerHTML = `<span class="font-semibold">${opt.label}</span><br><span class="text-[#6b6b6b] text-xs">${opt.desc}</span>`;
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            state.followupAnswer = opt.label + ': ' + opt.desc;
+          });
+          optionsEl.appendChild(btn);
+        });
+
+        document.getElementById('followupSection').classList.add('visible');
+        scrollToSection('followupSection');
+      }, 900);
+    }
+
+    function submitFollowup() {
+      generateOutput();
+    }
+
+    function skipFollowup() {
+      state.followupAnswer = '';
+      generateOutput();
+    }
+
+    function generateOutput() {
+      const analysis = state.analysis;
+      const gc = gapConfigs[analysis.gap] || gapConfigs.clarity;
+      const sc = styleConfigs[analysis.chosenStyle] || styleConfigs.technical;
+
+      // Build analysis text
+      const analysisText = `
+        <strong style="color: #ebebeb">Erkannter Engpass:</strong> ${gc.label}<br><br>
+        ${gc.desc}<br><br>
+        <strong style="color: #ebebeb">Design-Richtung:</strong> ${sc.label} — ${sc.mood}<br><br>
+        <strong style="color: #ebebeb">Priorisierte Sektionen:</strong><br>
+        ${gc.sections.map(s => `• ${s}`).join('<br>')}
+      `;
+      document.getElementById('analysisPanel').innerHTML = analysisText;
+
+      // Build prompt
+      const prompt = buildPrompt(state.product, analysis, state.followupAnswer, state.extra);
+      state.generatedPrompt = prompt;
+      document.getElementById('promptOutput').textContent = prompt;
+
+      // Adjustments
+      const adjustments = [];
+      if (!state.product.match(/[A-Z][a-z]{2,}/)) adjustments.push('Markennamen eintragen (erkennbar an ⚠️ ANPASSEN Markierungen)');
+      if (!state.extra.match(/\d+[€$£]|\d+%|\d+\s*(nutzer|user|kunden)/i)) adjustments.push('Echte Kennzahlen eintragen (Nutzerzahl, Wachstum, Ergebnis in % oder absolut)');
+      if (!state.extra.match(/testimonial|bewertung|zitat|sagt/i)) adjustments.push('2-3 echte Kunden-Testimonials mit Name, Rolle, Ergebnis einfügen');
+      adjustments.push('Alle ⚠️ ANPASSEN-Stellen im Prompt vor dem Einsatz personalisieren');
+
+      const adjList = document.getElementById('adjustmentsList');
+      adjList.innerHTML = adjustments.map(a => `<li>${a}</li>`).join('');
+      document.getElementById('adjustmentsPanel').style.display = 'flex';
+
+      document.getElementById('followupSection').classList.remove('visible');
+      document.getElementById('outputSection').classList.add('visible');
+
+      // Re-observe new reveal elements
+      document.querySelectorAll('#outputSection .reveal').forEach(el => {
+        el.classList.remove('visible');
+        observer.observe(el);
+      });
+
+      scrollToSection('outputSection');
+    }
+
+    // ─── Copy prompt ──────────────────────────────────────────────────────────
+    function copyPrompt() {
+      if (!state.generatedPrompt) return;
+      navigator.clipboard.writeText(state.generatedPrompt).then(() => {
+        const confirm = document.getElementById('copyConfirm');
+        confirm.classList.add('show');
+        setTimeout(() => confirm.classList.remove('show'), 2200);
+      }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = state.generatedPrompt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        const confirm = document.getElementById('copyConfirm');
+        confirm.classList.add('show');
+        setTimeout(() => confirm.classList.remove('show'), 2200);
+      });
+    }
+
+    // ─── Next step actions ────────────────────────────────────────────────────
+    function generatePage() {
+      alert('Funktion "Seite hier generieren" ist in der nächsten Version verfügbar. Kopiere den Prompt und füge ihn in Claude Artifacts, ChatGPT Canvas oder Gemini ein.');
+    }
+    function sharpenCopy() {
+      alert('Funktion "Texte nachschärfen" ist in der nächsten Version verfügbar. Der generierte Prompt enthält bereits alle Textstellen mit ⚠️ ANPASSEN markiert.');
+    }
+    function imagePrompts() {
+      alert('Funktion "Bildgenerierungs-Prompts" ist in der nächsten Version verfügbar.');
+    }
+    function techStack() {
+      alert('Funktion "Tech-Stack besprechen" ist in der nächsten Version verfügbar. Empfehlung: Vercel + Next.js oder Netlify + statisches HTML für einfachste Deployments.');
+    }
+
+    // ─── Reset ─────────────────────────────────────────────────────────────────
+    function resetAll() {
+      document.getElementById('productInput').value = '';
+      document.getElementById('targetAction').value = 'auto';
+      document.getElementById('styleHint').value = 'auto';
+      document.getElementById('extraContext').value = '';
+      document.getElementById('followupSection').classList.remove('visible');
+      document.getElementById('outputSection').classList.remove('visible');
+      state = { product: '', action: 'auto', style: 'auto', extra: '', followupAnswer: '', followupQuestion: '', generatedPrompt: '', analysis: '', adjustments: [] };
+      document.getElementById('productInput').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ─── FAQ Schema.org ───────────────────────────────────────────────────────
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Für welche KIs funktioniert der generierte Prompt?", "acceptedAnswer": { "@type": "Answer", "text": "Der Prompt ist für Claude Artifacts, ChatGPT Canvas und Google Gemini optimiert." } },
+        { "@type": "Question", "name": "Brauche ich technisches Wissen?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Ein Satz über dein Produkt reicht." } },
+        { "@type": "Question", "name": "Was ist das SVG-First-Mandat?", "acceptedAnswer": { "@type": "Answer", "text": "Das SVG-First-Mandat verhindert broken img-Tags indem ausschließlich handcodierte Inline-SVGs verwendet werden." } },
+      ]
+    };
+    const schemaEl = document.createElement('script');
+    schemaEl.type = 'application/ld+json';
+    schemaEl.textContent = JSON.stringify(faqSchema);
+    document.head.appendChild(schemaEl);
+
+    // ─── Enter to submit ──────────────────────────────────────────────────────
+    document.getElementById('productInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.ctrlKey) handleAnalyze();
+    });
+  </script>
+</body>
+</html>
