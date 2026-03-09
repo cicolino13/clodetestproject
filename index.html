@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="de" color-scheme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>PromptArchitect — Landingpage-Prompts auf Elite-Niveau</title>
+  <meta name="description" content="Aus einem Satz einen produktionsreifen Landingpage-Prompt. Copy-paste-fertig für Claude, ChatGPT und Gemini." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; font-size: 16px; }
+
+    :root {
+      --bg:          #0a0a0a;
+      --bg-2:        #111113;
+      --bg-3:        #18181b;
+      --border:      rgba(255,255,255,0.07);
+      --text:        #e8e6e1;
+      --text-muted:  #7a7875;
+      --text-dim:    #4a4845;
+      --accent:      #c9a96e;
+      --accent-2:    #8b6f3e;
+      --accent-glow: rgba(201,169,110,0.15);
+      --red:         #e25c4b;
+      --font-serif:  'Fraunces', Georgia, serif;
+      --font-sans:   'Source Sans 3', system-ui, sans-serif;
+      --radius:      16px;
+      --radius-sm:   10px;
+      --transition:  cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Skip Link ─── */
+    .skip-link {
+      position: absolute; top: -999px; left: 1rem;
+      background: var(--accent); color: #0a0a0a;
+      padding: 0.5rem 1rem; border-radius: 6px;
+      font-weight: 600; z-index: 9999;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    /* ─── Background Atmosphere ─── */
+    .bg-mesh {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .bg-mesh::before {
+      content: '';
+      position: absolute; top: -20%; left: 50%;
+      width: 80vw; height: 80vw;
+      background: radial-gradient(ellipse at center, rgba(201,169,110,0.04) 0%, transparent 65%);
+      transform: translateX(-50%);
+    }
+    .bg-mesh::after {
+      content: '';
+      position: absolute; bottom: -10%; right: -10%;
+      width: 50vw; height: 50vw;
+      background: radial-gradient(ellipse at center, rgba(139,111,62,0.06) 0%, transparent 65%);
+    }
+
+    /* ─── Layout ─── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      position: relative; z-index: 1;
+    }
+
+    /* ─── Header ─── */
+    header {
+      padding: 2rem 0 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .logo-mark {
+      width: 36px; height: 36px; flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .logo-text span { color: var(--accent); }
+
+    /* ─── Hero ─── */
+    .hero {
+      padding: 5rem 0 4rem;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(201,169,110,0.08);
+      border: 1px solid rgba(201,169,110,0.2);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fade-up 0.6s var(--transition) 0.1s forwards;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fade-up 0.7s var(--transition) 0.2s forwards;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 55ch;
+      margin: 0 auto 3rem;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fade-up 0.7s var(--transition) 0.35s forwards;
+    }
+
+    /* ─── Tool Card ─── */
+    .tool-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow:
+        0 0 0 1px rgba(0,0,0,0.4),
+        0 24px 64px rgba(0,0,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+      opacity: 0;
+      animation: fade-up 0.8s var(--transition) 0.5s forwards;
+    }
+
+    /* ─── Steps Nav ─── */
+    .steps-nav {
+      display: flex;
+      gap: 0;
+      margin-bottom: 2rem;
+      background: var(--bg-3);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      overflow-x: auto;
+    }
+    .step-btn {
+      flex: 1;
+      min-width: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.6rem 0.5rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+      touch-action: manipulation;
+      position: relative;
+    }
+    .step-btn .step-num {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .step-btn:hover { color: var(--text-muted); }
+    .step-btn.active {
+      background: var(--bg-2);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(201,169,110,0.2);
+    }
+    .step-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ─── Step Panels ─── */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .panel-title {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+    .panel-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    /* ─── Form Elements ─── */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      padding: 0.85rem 1rem;
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: rgba(201,169,110,0.4);
+      box-shadow: 0 0 0 3px rgba(201,169,110,0.08);
+    }
+    textarea::placeholder, input::placeholder { color: var(--text-dim); }
+    select option { background: var(--bg-3); }
+
+    .field { margin-bottom: 1.25rem; }
+
+    /* ─── Radio Grid ─── */
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.6rem;
+    }
+    .radio-card {
+      position: relative;
+    }
+    .radio-card input[type="radio"] {
+      position: absolute; opacity: 0; width: 0; height: 0;
+    }
+    .radio-card label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.85rem 1rem;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--text-muted);
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      touch-action: manipulation;
+    }
+    .radio-card label .rc-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .radio-card label .rc-desc {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .radio-card input:checked + label {
+      border-color: var(--accent);
+      background: rgba(201,169,110,0.06);
+      color: var(--accent);
+    }
+    .radio-card input:checked + label .rc-name { color: var(--accent); }
+    .radio-card input:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      touch-action: manipulation;
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0a0a;
+    }
+    .btn-primary:hover {
+      background: #d4b87a;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(201,169,110,0.25);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-3);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.12);
+    }
+    .btn-copy {
+      background: var(--bg-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .btn-copy:hover {
+      background: rgba(201,169,110,0.08);
+      border-color: rgba(201,169,110,0.3);
+      color: var(--accent);
+    }
+    .btn-copy.copied {
+      background: rgba(201,169,110,0.12);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* ─── Analysis Output ─── */
+    .analysis-box {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+    .analysis-box .ax-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .analysis-box p { color: var(--text-muted); }
+
+    /* ─── Prompt Output ─── */
+    .prompt-output-wrap {
+      position: relative;
+    }
+    .prompt-output {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 480px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .prompt-output::-webkit-scrollbar { width: 4px; }
+    .prompt-output::-webkit-scrollbar-track { background: transparent; }
+    .prompt-output::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 2px; }
+
+    .copy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .copy-bar span {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* ─── Next Steps ─── */
+    .next-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+    .ns-card {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      touch-action: manipulation;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+    .ns-card:hover {
+      border-color: rgba(201,169,110,0.3);
+      background: rgba(201,169,110,0.04);
+      transform: translateY(-2px);
+    }
+    .ns-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .ns-card .ns-letter {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--accent);
+      font-weight: 500;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 0.05rem;
+    }
+    .ns-card .ns-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .ns-card .ns-text strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.85rem;
+      margin-bottom: 0.15rem;
+    }
+
+    /* ─── Inline Alert ─── */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+    .alert-warning {
+      background: rgba(226,92,75,0.08);
+      border: 1px solid rgba(226,92,75,0.2);
+      color: #e8a09a;
+    }
+
+    /* ─── Char Counter ─── */
+    .char-count {
+      text-align: right;
+      font-size: 0.73rem;
+      color: var(--text-dim);
+      margin-top: 0.3rem;
+    }
+
+    /* ─── How it works strip ─── */
+    .how-strip {
+      padding: 4rem 0;
+    }
+    .how-strip h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 300;
+      letter-spacing: -0.025em;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      color: var(--text);
+    }
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .how-step {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s var(--transition), transform 0.5s var(--transition);
+    }
+    .how-step.visible { opacity: 1; transform: none; }
+    .how-step-num {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 1;
+      opacity: 0.5;
+    }
+    .how-step h3 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .how-step p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      padding: 2rem 0 3rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.75rem 0;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ─── Loading state ─── */
+    .generating {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 1.5rem 0;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ─── Reduced Motion ─── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ─── Mobile ─── */
+    @media (max-width: 600px) {
+      .hero { padding: 3rem 0 2.5rem; }
+      .tool-card { padding: 1.25rem; }
+      .steps-nav { gap: 2px; }
+      .step-btn { min-width: 60px; font-size: 0.65rem; }
+      .btn-row { flex-direction: column-reverse; align-items: stretch; }
+      .btn-row .btn { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Zum Inhalt springen</a>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <!-- ─── Header ─── -->
+  <header>
+    <div class="container" style="display:flex;align-items:center;gap:0.75rem;padding-top:0;padding-bottom:0;">
+      <!-- Logo SVG -->
+      <svg class="logo-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="34" height="34" rx="9" stroke="rgba(201,169,110,0.3)" stroke-width="1"/>
+        <path d="M10 26 L18 10 L26 26" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12.5 21 H23.5" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <circle cx="18" cy="10" r="1.5" fill="#c9a96e">
+          <animate attributeName="opacity" values="1;0.4;1" dur="2.8s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      <span class="logo-text">Prompt<span>Architect</span></span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ─── Hero ─── -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <!-- Star icon SVG -->
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          Elite Prompt Engineering
+        </div>
+        <h1>Aus einem Satz<br><em>ein Meisterwerk</em></h1>
+        <p class="hero-sub">Beschreib dein Produkt in einem Satz. PromptArchitect analysiert Zielgruppe, Engpass und Ästhetik — und liefert einen produktionsreifen Prompt für Claude, ChatGPT oder Gemini.</p>
+      </div>
+    </section>
+
+    <!-- ─── Main Tool ─── -->
+    <section aria-label="Prompt-Generator">
+      <div class="container">
+        <div class="tool-card">
+          <!-- Step Nav -->
+          <nav aria-label="Schritte" class="steps-nav" id="steps-nav">
+            <button class="step-btn active" data-step="0" aria-selected="true" role="tab" aria-controls="panel-0">
+              <span class="step-num">01</span>
+              Produkt
+            </button>
+            <button class="step-btn" data-step="1" aria-selected="false" role="tab" aria-controls="panel-1">
+              <span class="step-num">02</span>
+              Stil
+            </button>
+            <button class="step-btn" data-step="2" aria-selected="false" role="tab" aria-controls="panel-2">
+              <span class="step-num">03</span>
+              Details
+            </button>
+            <button class="step-btn" data-step="3" aria-selected="false" role="tab" aria-controls="panel-3">
+              <span class="step-num">04</span>
+              Analyse
+            </button>
+            <button class="step-btn" data-step="4" aria-selected="false" role="tab" aria-controls="panel-4">
+              <span class="step-num">05</span>
+              Prompt
+            </button>
+          </nav>
+
+          <!-- Panel 0: Produkt -->
+          <div class="step-panel active" id="panel-0" role="tabpanel">
+            <p class="panel-title">Was baust du?</p>
+            <p class="panel-desc">Ein Satz reicht. Die KI füllt intelligente Defaults — du kannst danach alles anpassen.</p>
+
+            <div class="field">
+              <label for="product-input">Produkt / Service <span style="color:var(--red)">*</span></label>
+              <textarea id="product-input" name="product" rows="3"
+                placeholder="z.B. „Ein KI-Tool für Freelancer, das automatisch Rechnungen aus Projekten erstellt""
+                autocomplete="off" maxlength="500"></textarea>
+              <p class="char-count"><span id="char-count">0</span> / 500</p>
+            </div>
+
+            <div class="field">
+              <label for="target-input">Zielgruppe (optional)</label>
+              <input type="text" id="target-input" name="target"
+                placeholder="z.B. Solo-Freelancer, B2B-SaaS-Startups, …"
+                autocomplete="off" maxlength="120" />
+            </div>
+
+            <div class="field">
+              <label for="cta-input">Gewünschte Aktion (optional)</label>
+              <input type="text" id="cta-input" name="cta"
+                placeholder="z.B. Kostenlos testen, Demo buchen, Download …"
+                autocomplete="off" maxlength="80" />
+            </div>
+
+            <div class="btn-row">
+              <span></span>
+              <button class="btn btn-primary" id="next-0">
+                Weiter
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 1: Stil -->
+          <div class="step-panel" id="panel-1" role="tabpanel">
+            <p class="panel-title">Ästhetische Richtung</p>
+            <p class="panel-desc">Wähle einen Designstil — oder lass PromptArchitect den besten für deine Zielgruppe ableiten.</p>
+
+            <div class="field">
+              <label>Stil-Richtung</label>
+              <div class="radio-grid">
+                <div class="radio-card">
+                  <input type="radio" name="style" id="style-auto" value="auto" checked />
+                  <label for="style-auto">
+                    <span class="rc-name">Automatisch</span>
+                    <span class="rc-desc">KI wählt basierend auf Branche</span>
+                  </label>
+                </div>
+                <div class="radio-card">
+                  <input type="radio" name="style" id="style-luxury" value="luxury" />
+                  <label for="style-luxury">
+                    <span class="rc-name">Luxury / Refined</span>
+                    <span class="rc-desc">Serif, viel Weißraum, editorial</span>
+                  </label>
+                </div>
+                <div class="radio-card">
+                  <input type="radio" name="style" id="style-tech" value="tech" />
+                  <label for="style-tech">
+                    <span class="rc-name">Technical / Precise</span>
+                    <span class="rc-desc">Dark, Monospace, Neon-Akzente</span>
+                  </label>
+                </div>
+                <div class="radio-card">
+                  <input type="radio" name="style" id="style-warm" value="warm" />
+                  <label for="style-warm">
+                    <span class="rc-name">Warm / Human</span>
+                    <span class="rc-desc">Rund, Soft Colors, organisch</span>
+                  </label>
+                </div>
+                <div class="radio-card">
+                  <input type="radio" name="style" id="style-editorial" value="editorial" />
+                  <label for="style-editorial">
+                    <span class="rc-name">Editorial / Magazine</span>
+                    <span class="rc-desc">Starke Typo, asymmetrisch</span>
+                  </label>
+                </div>
+                <div class="radio-card">
+                  <input type="radio" name="style" id="style-brutalist" value="brutalist" />
+                  <label for="style-brutalist">
+                    <span class="rc-name">Brutalist / Raw</span>
+                    <span class="rc-desc">Anti-Design, harte Kontraste</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="lang-select">Ausgabe-Sprache</label>
+              <select id="lang-select" name="lang">
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="it">Italiano</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-ghost" data-prev>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Zurück
+              </button>
+              <button class="btn btn-primary" id="next-1">
+                Weiter
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 2: Details -->
+          <div class="step-panel" id="panel-2" role="tabpanel">
+            <p class="panel-title">Zusätzliche Details</p>
+            <p class="panel-desc">Optional — aber je mehr du angibst, desto präziser der Prompt. Alles kannst du danach im Prompt noch anpassen.</p>
+
+            <div class="field">
+              <label for="usp-input">Stärkstes Alleinstellungsmerkmal (USP)</label>
+              <input type="text" id="usp-input" name="usp"
+                placeholder="z.B. Spart 4 Stunden pro Woche, DSGVO-konform, …"
+                autocomplete="off" maxlength="150" />
+            </div>
+
+            <div class="field">
+              <label for="proof-input">Social Proof (Zahlen, Kunden, Testimonials)</label>
+              <input type="text" id="proof-input" name="proof"
+                placeholder="z.B. 2.400+ Nutzer, von Trusted Shops ausgezeichnet, …"
+                autocomplete="off" maxlength="150" />
+            </div>
+
+            <div class="field">
+              <label for="price-input">Preis / Modell (optional)</label>
+              <input type="text" id="price-input" name="price"
+                placeholder="z.B. Ab 29 €/Monat, Freemium, …"
+                autocomplete="off" maxlength="80" />
+            </div>
+
+            <div class="field">
+              <label for="extra-input">Sonstige wichtige Hinweise</label>
+              <textarea id="extra-input" name="extra" rows="2"
+                placeholder="z.B. Dark Mode gewünscht, Logo-Farben: #1a1a2e, Kein Pricing-Bereich nötig …"
+                autocomplete="off" maxlength="300"></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-ghost" data-prev>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Zurück
+              </button>
+              <button class="btn btn-primary" id="analyze-btn">
+                Analysieren
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 3: Analyse -->
+          <div class="step-panel" id="panel-3" role="tabpanel">
+            <p class="panel-title">Strategische Analyse</p>
+            <p class="panel-desc">PromptArchitect hat deinen Input durch 5 Analyse-Schritte geführt.</p>
+
+            <div id="analysis-loading" class="generating" style="display:none;">
+              <div class="spinner" aria-hidden="true"></div>
+              Analysiere…
+            </div>
+
+            <div id="analysis-output"></div>
+
+            <div class="btn-row" id="analysis-btn-row" style="display:none;">
+              <button class="btn btn-ghost" data-prev>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Zurück
+              </button>
+              <button class="btn btn-primary" id="generate-btn">
+                Prompt generieren
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 4: Prompt -->
+          <div class="step-panel" id="panel-4" role="tabpanel">
+            <p class="panel-title">Dein Generator-Prompt</p>
+            <p class="panel-desc">Copy-paste-fertig für Claude Artifacts, ChatGPT Canvas oder Gemini.</p>
+
+            <div id="prompt-loading" class="generating" style="display:none;">
+              <div class="spinner" aria-hidden="true"></div>
+              Generiere Prompt…
+            </div>
+
+            <div id="prompt-output-area" style="display:none;">
+              <div class="copy-bar">
+                <span>⚠️ ANPASSEN-Markierungen im Prompt vor dem Einfügen ersetzen</span>
+                <button class="btn btn-copy" id="copy-btn" aria-label="Prompt in Zwischenablage kopieren">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                  Kopieren
+                </button>
+              </div>
+              <div class="prompt-output-wrap">
+                <pre class="prompt-output" id="prompt-text" tabindex="0" aria-label="Generierter Prompt"></pre>
+              </div>
+
+              <div class="divider"></div>
+
+              <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem;">Nächste Schritte:</p>
+              <div class="next-steps">
+                <button class="ns-card" id="ns-a" aria-label="Hier direkt eine Seite erstellen">
+                  <span class="ns-letter">A</span>
+                  <span class="ns-text"><strong>Seite hier erstellen</strong>Prompt direkt in diesem Browser-Tab rendern</span>
+                </button>
+                <div class="ns-card" tabindex="0" role="button" aria-label="Prompt in Chatbot einfügen">
+                  <span class="ns-letter">B</span>
+                  <span class="ns-text"><strong>In Chatbot einfügen</strong>Prompt kopieren → Claude / ChatGPT / Gemini</span>
+                </div>
+                <div class="ns-card" tabindex="0" role="button" aria-label="Texte nachschärfen">
+                  <span class="ns-letter">C</span>
+                  <span class="ns-text"><strong>Texte nachschärfen</strong>Strateg. Messaging tiefer ausarbeiten</span>
+                </div>
+                <div class="ns-card" tabindex="0" role="button" aria-label="Neuen Prompt starten">
+                  <span class="ns-letter">D</span>
+                  <span class="ns-text"><strong>Neu starten</strong>Anderen Produktbereich prompten</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" id="prompt-btn-row">
+              <button class="btn btn-ghost" data-prev id="prompt-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Zurück
+              </button>
+              <button class="btn btn-ghost" id="restart-btn" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9M3 3v6h6"/></svg>
+                Von vorn
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── How it works ─── -->
+    <section class="how-strip" aria-labelledby="how-heading">
+      <div class="container">
+        <h2 id="how-heading">Wie <em style="font-style:italic;color:var(--accent)">PromptArchitect</em> denkt</h2>
+        <div class="how-steps">
+          <div class="how-step">
+            <span class="how-step-num">01</span>
+            <h3>Input dekodieren</h3>
+            <p>Produkt, Zielgruppe, gewünschte Aktion und Sprache werden aus deinem Input extrahiert.</p>
+          </div>
+          <div class="how-step">
+            <span class="how-step-num">02</span>
+            <h3>Kern-Engpass finden</h3>
+            <p>Trust-, Clarity-, Urgency- oder Price-Gap? Der strategische Hebel bestimmt die Seiten-Architektur.</p>
+          </div>
+          <div class="how-step">
+            <span class="how-step-num">03</span>
+            <h3>Ästhetik ableiten</h3>
+            <p>Luxury, Technical, Warm, Editorial — die Stilrichtung wird aus Branche und Zielgruppe gewählt.</p>
+          </div>
+          <div class="how-step">
+            <span class="how-step-num">04</span>
+            <h3>Sektionen priorisieren</h3>
+            <p>Nicht jede Seite braucht alles. Nur die wirkungsvollen Sektionen kommen in den Prompt.</p>
+          </div>
+          <div class="how-step">
+            <span class="how-step-num">05</span>
+            <h3>Prompt ausgeben</h3>
+            <p>Copy-paste-fertig, mit konkreten Texten, Anti-Slop-Regeln und SVG-First-Mandat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─── Footer ─── -->
+  <footer>
+    <div class="container">
+      <p>PromptArchitect — Landingpage-Prompts auf Elite-Niveau</p>
+    </div>
+  </footer>
+
+  <!-- ─── JS ─── -->
+  <script>
+  (function() {
+    'use strict';
+
+    // ─── State ───────────────────────────────────────────────
+    let currentStep = 0;
+    const TOTAL_STEPS = 5;
+
+    // ─── DOM refs ────────────────────────────────────────────
+    const panels     = document.querySelectorAll('.step-panel');
+    const stepBtns   = document.querySelectorAll('.step-btn');
+    const charCount  = document.getElementById('char-count');
+    const productEl  = document.getElementById('product-input');
+
+    // ─── Step Navigation ─────────────────────────────────────
+    function goTo(n) {
+      panels.forEach((p, i) => {
+        p.classList.toggle('active', i === n);
+      });
+      stepBtns.forEach((b, i) => {
+        b.classList.toggle('active', i === n);
+        b.setAttribute('aria-selected', i === n ? 'true' : 'false');
+      });
+      currentStep = n;
+      window.scrollTo({ top: document.getElementById('main').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    // Allow clicking step buttons (only completed steps)
+    stepBtns.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        if (i < currentStep) goTo(i);
+      });
+    });
+
+    // Char counter
+    productEl.addEventListener('input', () => {
+      charCount.textContent = productEl.value.length;
+    });
+
+    // Prev buttons
+    document.querySelectorAll('[data-prev]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (currentStep > 0) goTo(currentStep - 1);
+      });
+    });
+
+    // Next buttons
+    document.getElementById('next-0').addEventListener('click', () => {
+      if (!productEl.value.trim()) {
+        productEl.focus();
+        productEl.style.borderColor = 'rgba(226,92,75,0.5)';
+        productEl.addEventListener('input', () => { productEl.style.borderColor = ''; }, { once: true });
+        return;
+      }
+      goTo(1);
+    });
+    document.getElementById('next-1').addEventListener('click', () => goTo(2));
+
+    // ─── Analysis ────────────────────────────────────────────
+    document.getElementById('analyze-btn').addEventListener('click', () => {
+      goTo(3);
+      runAnalysis();
+    });
+
+    function getFormData() {
+      return {
+        product:  document.getElementById('product-input').value.trim(),
+        target:   document.getElementById('target-input').value.trim(),
+        cta:      document.getElementById('cta-input').value.trim(),
+        style:    document.querySelector('input[name="style"]:checked')?.value || 'auto',
+        lang:     document.getElementById('lang-select').value,
+        usp:      document.getElementById('usp-input').value.trim(),
+        proof:    document.getElementById('proof-input').value.trim(),
+        price:    document.getElementById('price-input').value.trim(),
+        extra:    document.getElementById('extra-input').value.trim(),
+      };
+    }
+
+    function runAnalysis() {
+      const loading = document.getElementById('analysis-loading');
+      const output  = document.getElementById('analysis-output');
+      const btnRow  = document.getElementById('analysis-btn-row');
+
+      loading.style.display = 'flex';
+      output.innerHTML = '';
+      btnRow.style.display = 'none';
+
+      // Simulate async analysis (client-side logic)
+      setTimeout(() => {
+        const d = getFormData();
+        const analysis = analyzeInput(d);
+        loading.style.display = 'none';
+        output.innerHTML = renderAnalysis(analysis);
+        btnRow.style.display = 'flex';
+      }, 900);
+    }
+
+    // ─── Analysis Engine ─────────────────────────────────────
+    function analyzeInput(d) {
+      // Detect language from product text + selected lang
+      const lang = d.lang;
+
+      // Gap detection
+      const hasProof = !!d.proof;
+      const hasUSP   = !!d.usp;
+      const hasPrice = !!d.price;
+      const productLC = d.product.toLowerCase();
+
+      let gap = 'clarity';
+      if (!hasProof && (productLC.includes('startup') || productLC.includes('neu') || productLC.includes('new') || productLC.includes('first'))) gap = 'trust';
+      else if (hasPrice && (productLC.includes('premium') || productLC.includes('enterprise') || productLC.includes('preis'))) gap = 'price';
+      else if (productLC.includes('complex') || productLC.includes('komplex') || productLC.includes('plattform') || productLC.includes('platform') || productLC.includes('workflow')) gap = 'complexity';
+      else if (productLC.includes('limited') || productLC.includes('begrenzt') || productLC.includes('exklusiv')) gap = 'urgency';
+
+      // Target audience inference
+      let target = d.target;
+      if (!target) {
+        if (productLC.match(/freelanc|selbst.ndig|solo/i)) target = 'Freelancer & Solo-Unternehmer';
+        else if (productLC.match(/b2b|saas|enterprise|unternehmen|business/i)) target = 'B2B / Unternehmen';
+        else if (productLC.match(/student|learn|cours|kurs|ausbildung/i)) target = 'Lernende & Studenten';
+        else if (productLC.match(/shop|e-comm|kaufen|store/i)) target = 'Online-Käufer';
+        else if (productLC.match(/health|gesundheit|fitness|coach/i)) target = 'Gesundheits- & Fitness-Interessierte';
+        else target = 'Digitale Early Adopters';
+      }
+
+      // CTA inference
+      let cta = d.cta;
+      if (!cta) {
+        if (hasPrice) cta = 'Jetzt starten';
+        else if (productLC.match(/demo|beratung|termin|call/i)) cta = 'Demo buchen';
+        else cta = 'Kostenlos testen';
+      }
+
+      // Style selection
+      let style = d.style;
+      if (style === 'auto') {
+        if (productLC.match(/finanz|finance|law|recht|kanzlei|bank|invest/i)) style = 'luxury';
+        else if (productLC.match(/api|sdk|dev|code|software|saas|tech|data|cloud/i)) style = 'tech';
+        else if (productLC.match(/coach|health|mental|yoga|wellness|therapie/i)) style = 'warm';
+        else if (productLC.match(/maga?zin|media|news|journal|content|verlag/i)) style = 'editorial';
+        else if (productLC.match(/agenc|agentur|kreativ|design|art|fashion|kunst/i)) style = 'brutalist';
+        else style = 'luxury';
+      }
+
+      // Sections
+      const sections = ['Hero + CTA', 'Final CTA'];
+      if (gap === 'trust') sections.splice(1, 0, 'Social Proof Bar', 'Testimonials');
+      if (gap === 'clarity') sections.splice(1, 0, 'Problem/Pain', 'Features (Bento-Grid)');
+      if (gap === 'complexity') sections.splice(1, 0, 'Features (Bento-Grid)', 'How it Works (3 Schritte)', 'FAQ');
+      if (gap === 'price') sections.splice(1, 0, 'Pricing', 'Testimonials / Case Study');
+      if (gap === 'urgency') sections.splice(1, 0, 'Problem/Pain', 'Scarcity/Urgency-Element');
+
+      return { gap, target, cta, style, sections, lang, hasProof, hasUSP, hasPrice };
+    }
+
+    const gapLabels = {
+      trust:      { name: 'Trust-Gap', desc: 'Die Zielgruppe kennt dich noch nicht. Wir priorisieren Social Proof, Testimonials und Vertrauenssignale stark im oberen Bereich der Seite.' },
+      clarity:    { name: 'Clarity-Gap', desc: 'Das Wertversprechen muss in 5 Sekunden glasklar sein. Hero-Headline wird messerscharf formuliert, Features visuell greifbar gemacht.' },
+      complexity: { name: 'Complexity-Gap', desc: 'Das Produkt braucht Erklärung. "How it Works" wird zur dominanten Sektion, ergänzt durch FAQ mit echten Einwänden.' },
+      price:      { name: 'Price-Gap', desc: 'Der Preis wirkt hoch oder unklar. ROI-Argumentation, Vergleiche und Garantie-Signale stehen im Fokus.' },
+      urgency:    { name: 'Urgency-Gap', desc: 'Es fehlt ein Grund, jetzt zu handeln. Scarcity- und Zeitdruck-Elemente werden gezielt eingebaut.' },
+    };
+
+    const styleLabels = {
+      luxury:    'Luxury / Refined — Serif-Headlines, Weißraum, editorial Feel',
+      tech:      'Technical / Precise — Dark Background, Monospace-Akzente, Neon sparsam',
+      warm:      'Warm / Human — Rounded Shapes, Soft Colors, organische Formen',
+      editorial: 'Editorial / Magazine — Starke Typo-Hierarchie, Spalten, Pull-Quotes',
+      brutalist: 'Brutalist / Raw — Rohe Typografie, harte Kontraste, Anti-Design',
+      retro:     'Retro-Futuristic — Vintage-Palette, Grain-Overlays, abgerundete Shapes',
+    };
+
+    function renderAnalysis(a) {
+      const g = gapLabels[a.gap];
+      return `
+        <div class="analysis-box">
+          <div class="ax-label">Strategischer Hebel</div>
+          <p><strong style="color:var(--text)">${g.name}</strong> — ${g.desc}</p>
+        </div>
+        <div class="analysis-box">
+          <div class="ax-label">Zielgruppe</div>
+          <p>${a.target}${!document.getElementById('target-input').value.trim() ? ' <em style="color:var(--text-dim)">(abgeleitet)</em>' : ''}</p>
+        </div>
+        <div class="analysis-box">
+          <div class="ax-label">Primary CTA</div>
+          <p>${a.cta}${!document.getElementById('cta-input').value.trim() ? ' <em style="color:var(--text-dim)">(abgeleitet)</em>' : ''}</p>
+        </div>
+        <div class="analysis-box">
+          <div class="ax-label">Design-Stil</div>
+          <p>${styleLabels[a.style] || a.style}</p>
+        </div>
+        <div class="analysis-box">
+          <div class="ax-label">Sektionen (priorisiert)</div>
+          <p>${a.sections.map(s => `<span style="display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:0.15rem 0.55rem;margin:0.15rem 0.2rem 0.15rem 0;font-size:0.8rem;">${s}</span>`).join('')}</p>
+        </div>
+      `;
+    }
+
+    // ─── Prompt Generation ───────────────────────────────────
+    document.getElementById('generate-btn').addEventListener('click', () => {
+      goTo(4);
+      runPromptGeneration();
+    });
+
+    function runPromptGeneration() {
+      const loading  = document.getElementById('prompt-loading');
+      const area     = document.getElementById('prompt-output-area');
+      const promptEl = document.getElementById('prompt-text');
+      const backBtn  = document.getElementById('prompt-back');
+      const restartBtn = document.getElementById('restart-btn');
+
+      loading.style.display = 'flex';
+      area.style.display = 'none';
+      backBtn.style.display = 'flex';
+      restartBtn.style.display = 'none';
+
+      setTimeout(() => {
+        const d = getFormData();
+        const analysis = analyzeInput(d);
+        const prompt = buildPrompt(d, analysis);
+
+        promptEl.textContent = prompt;
+        loading.style.display = 'none';
+        area.style.display = 'block';
+        backBtn.style.display = 'flex';
+        restartBtn.style.display = 'flex';
+      }, 1200);
+    }
+
+    // ─── Prompt Builder ──────────────────────────────────────
+    function buildPrompt(d, a) {
+      const fontPairings = {
+        luxury:    { display: 'Fraunces', body: 'Source Sans 3', url: 'family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=Source+Sans+3:wght@300;400;600' },
+        tech:      { display: 'Space Mono', body: 'Satoshi', url: 'family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter+Tight:wght@300;400;500;700' },
+        warm:      { display: 'Bricolage Grotesque', body: 'Libre Franklin', url: 'family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,600&family=Libre+Franklin:wght@300;400;500' },
+        editorial: { display: 'Playfair Display', body: 'DM Sans', url: 'family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500' },
+        brutalist: { display: 'Syne', body: 'Inter Tight', url: 'family=Syne:wght@400;700;800&family=Inter+Tight:wght@400;500;700' },
+        retro:     { display: 'Instrument Serif', body: 'Geist Sans', url: 'family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500' },
+      };
+
+      const palettes = {
+        luxury:    { bg: '#fafaf8', text: '#1a1916', accent: '#8b7355', border: 'rgba(0,0,0,0.07)' },
+        tech:      { bg: '#0d0d0f', text: '#e2e8f0', accent: '#00ff87', border: 'rgba(255,255,255,0.06)' },
+        warm:      { bg: '#fdf6f0', text: '#2d2520', accent: '#e07a5f', border: 'rgba(0,0,0,0.08)' },
+        editorial: { bg: '#f5f2ec', text: '#1c1c1c', accent: '#c41e3a', border: 'rgba(0,0,0,0.1)' },
+        brutalist: { bg: '#f0ece4', text: '#0a0a0a', accent: '#ff2d00', border: '#0a0a0a' },
+        retro:     { bg: '#1a1520', text: '#e8e0d5', accent: '#f4a261', border: 'rgba(255,255,255,0.08)' },
+      };
+
+      const fonts    = fontPairings[a.style] || fontPairings.luxury;
+      const palette  = palettes[a.style]     || palettes.luxury;
+      const gLabel   = { trust: 'Trust-Gap', clarity: 'Clarity-Gap', complexity: 'Complexity-Gap', price: 'Price-Gap', urgency: 'Urgency-Gap' }[a.gap];
+
+      const langNote = a.lang !== 'de' ? `ALLE Texte (Headlines, Body Copy, Labels, Buttons, FAQ, Tooltips) MÜSSEN auf ${({ en:'Englisch', fr:'Französisch', es:'Spanisch', it:'Italienisch' }[a.lang] || 'Deutsch')} sein.` : 'ALLE Texte auf Deutsch.';
+
+      const productName = d.product.length < 60 ? d.product : d.product.slice(0, 57) + '…';
+      const ctaLabel    = a.cta;
+      const targetAud   = a.target;
+      const usp         = d.usp || '⚠️ ANPASSEN: Dein stärkstes Alleinstellungsmerkmal hier';
+      const proof       = d.proof || '⚠️ ANPASSEN: Social Proof Zahlen hier (z.B. 2.400+ Nutzer, ★★★★★)';
+      const priceInfo   = d.price ? `Pricing-Sektion mit: ${d.price}` : '⚠️ ANPASSEN: Preis oder Freemium-Modell eintragen — oder Pricing-Sektion weglassen';
+      const extra       = d.extra ? `\nZusätzliche Anforderungen: ${d.extra}` : '';
+
+      const sectionList = a.sections.join('\n    - ');
+
+      return `Agiere als Senior Frontend Engineer & UX-Strategist. Erstelle eine vollständige, produktionsreife Landingpage als einzelne HTML-Datei ohne externe Assets.
+
+═══════════════════════════════════════════
+PRODUKT & KONTEXT
+═══════════════════════════════════════════
+
+Produkt:     ${productName}
+Zielgruppe:  ${targetAud}
+Primary CTA: ${ctaLabel}
+USP:         ${usp}
+Social Proof: ${proof}
+Preis:       ${priceInfo}
+Strateg. Hebel: ${gLabel}${extra}
+
+${langNote}
+
+═══════════════════════════════════════════
+DESIGN-STIL: ${a.style.toUpperCase()}
+═══════════════════════════════════════════
+
+Farben (CSS Custom Properties auf :root):
+  --bg:      ${palette.bg}
+  --text:    ${palette.text}
+  --accent:  ${palette.accent}
+  --border:  ${palette.border}
+  (kein pures #000 oder #fff — immer gebrochene Töne)
+
+Typografie:
+  Display-Font: ${fonts.display} (Google Fonts)
+  Body-Font:    ${fonts.body} (Google Fonts)
+  Google Fonts URL: https://fonts.googleapis.com/css2?${fonts.url}&display=swap
+
+  Headlines: letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance
+  Responsive: font-size: clamp(2rem, 5vw, 4.2rem) für H1
+  Body: line-height: 1.65; max-width: 65ch
+  VERBOTEN: Inter, Roboto, Arial als einzige Font
+
+═══════════════════════════════════════════
+SEKTIONEN (in dieser Reihenfolge)
+═══════════════════════════════════════════
+
+    - ${sectionList}
+
+Jede Sektion: min. padding: 6rem 0 Desktop, 4rem 0 Mobile.
+
+═══════════════════════════════════════════
+HERO-SEKTION (konkrete Copy)
+═══════════════════════════════════════════
+
+Headline: Formuliere eine messerscharfe, konkrete H1 für "${productName}".
+  - Kein Buzzword-Bingo, keine AI-Floskeln
+  - Direkt, spezifisch, benefit-orientiert
+  - Italic-Akzent auf dem stärksten Wort
+
+Sub-Headline: 1 Satz, max. 15 Wörter, der Headline ergänzt (nicht wiederholt).
+
+CTA-Button: "${ctaLabel}" — prominent, mit Hover-State
+Sekundär-Link: "Mehr erfahren" → ankert zu nächster Sektion
+
+Hero-Visual: PFLICHT — handcodiertes Inline-SVG (mind. 20 Elemente),
+thematisch passend zum Produkt. Mit <animate> für subtile Bewegung.
+KEIN <img>, KEINE Foto-Platzhalter, KEINE Base64-Strings.
+
+═══════════════════════════════════════════
+SVG-FIRST-MANDAT (absolut bindend)
+═══════════════════════════════════════════
+
+- KEIN <img>-Tag irgendwo auf der Seite
+- Keine externen Bild-URLs (Unsplash, placehold.it, etc.)
+- Keine Base64-eingebetteten Bilder
+- Alle Icons: Inline-SVG, Lucide-Stil (stroke-width="1.5", fill="none")
+- Dekorative SVGs: aria-hidden="true"
+- Hero-Visual: Handcodiertes Inline-SVG, thematisch, mind. 20 Elemente
+
+═══════════════════════════════════════════
+TECHNISCHES GERÜST
+═══════════════════════════════════════════
+
+- Tailwind CSS via CDN: <script src="https://cdn.tailwindcss.com">
+- Tailwind Config inline im <script>-Block (custom colors + fonts)
+- Google Fonts via <link> mit <link rel="preconnect">
+- Vanilla JS am Ende des <body> (kein Framework)
+- scroll-behavior: smooth auf html
+- <meta name="theme-color"> passend zum Hintergrund
+- color-scheme: light oder dark auf <html>
+
+Atmosphäre (Hintergrund):
+- Nie nur solide Farbe — subtile Noise-Textur via SVG <filter> feTurbulence
+  ODER radiale Gradient-Meshes an strategischen Positionen
+  ODER geometrische SVG-Pattern als Background
+
+Motion:
+- Page Load: staggered fade-in mit inkrementellen animation-delay
+- Scroll-Reveals: IntersectionObserver (Vanilla JS)
+- Nur transform und opacity animieren (compositor-friendly)
+- NIEMALS transition: all — Properties explizit listen
+- @media (prefers-reduced-motion: reduce) ist Pflicht
+- Cards: translateY(-4px) + verstärkter Schatten on hover
+
+═══════════════════════════════════════════
+ACCESSIBILITY (nicht optional)
+═══════════════════════════════════════════
+
+- Skip-Link zu <main>
+- Hierarchische Headings, kein Level überspringen
+- <button> für Aktionen, <a href> für Navigation — niemals <div onClick>
+- :focus-visible Ring auf ALLEN interaktiven Elementen (nie outline: none ohne Ersatz)
+- Icon-only Buttons: aria-label
+- Formulare: <label> + korrekter type + autocomplete
+- touch-action: manipulation auf interaktiven Elementen
+
+═══════════════════════════════════════════
+ANTI-AI-SLOP REGELN (zwingend)
+═══════════════════════════════════════════
+
+VERBOTENE WÖRTER — nie verwenden:
+seamless, revolutionize, game-changer, cutting-edge, innovative,
+unleash, robust, scalable, empower, leverage, synergy, holistic,
+elevate, next-level, delve, moreover, furthermore, it's worth noting,
+comprehensive, state-of-the-art, streamline, transformative
+
+VERBOTENE VISUALS:
+- Lila-Neon-Gradienten auf weißem Hintergrund
+- Generische 3-Karten-Grids ohne Charakter (Icon + Headline + Fließtext, identisch)
+- Stock-Foto-Platzhalter jeder Art
+- Übergroße Hero-Images mit externen URLs
+- Übermäßiger Emoji-Einsatz
+
+VERBOTENE PATTERNS:
+- <div onClick> statt <button> oder <a>
+- transition: all
+- outline: none ohne :focus-visible-Ersatz
+- <img src="..."> irgendwo
+
+═══════════════════════════════════════════
+LAYOUT & DETAILS
+═══════════════════════════════════════════
+
+Whitespace:
+- Sektionen: padding: 6rem 0 Desktop, 4rem 0 Mobile
+- CSS Grid: grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))
+- Asymmetrie, Überlappung und grid-brechende Elemente erwünscht
+
+Borders & Depth:
+- box-shadow: 0 0 0 1px rgba(0,0,0,0.06) statt harte Borders
+- border-radius: 12px–24px (nicht 4px)
+- Tiefe durch Layer: Hintergrund → Mittelgrund → Vordergrund
+
+${a.sections.includes('FAQ') ? `FAQ-Sektion:
+- <details> + <summary> Elemente
+- Schema.org FAQPage JSON-LD einbetten
+- Echte Einwände der Zielgruppe "${targetAud}" adressieren
+` : ''}
+═══════════════════════════════════════════
+CHECKLISTE (vor Output prüfen)
+═══════════════════════════════════════════
+
+□ Enthält die Seite KEIN einziges <img>-Tag?
+□ Ist ein handcodiertes Inline-SVG als Hero-Visual vorhanden (mind. 20 El.)?
+□ Sind alle Farben aus der definierten Palette (keine willkürlichen Werte)?
+□ Ist das Font-Pairing ${fonts.display} + ${fonts.body} korrekt eingebunden?
+□ Funktioniert der :focus-visible Ring auf allen interaktiven Elementen?
+□ Ist @media (prefers-reduced-motion: reduce) implementiert?
+□ Sind kein einziges verbotenes Wort aus der Blacklist enthalten?
+□ Sind alle Texte auf ${a.lang === 'de' ? 'Deutsch' : a.lang === 'en' ? 'Englisch' : a.lang === 'fr' ? 'Französisch' : a.lang === 'es' ? 'Spanisch' : 'Italienisch'}?
+□ Hat jeder Button/Link einen Hover-State?
+□ Ist transition: all nirgendwo verwendet?
+□ Ist die Seite vollständig in einer einzigen HTML-Datei?
+
+⚠️ ANPASSEN vor Verwendung:
+- Alle Stellen mit "⚠️ ANPASSEN:" im generierten Code durch echte Daten ersetzen
+- Hero-SVG an das tatsächliche Produkt anpassen
+- Testimonial-Zitate durch echte Kundenstimmen ersetzen (falls vorhanden)
+
+Aktiviere dein Code-Vorschaufenster und rendere jetzt die vollständige Seite.`;
+    }
+
+    // ─── Copy Button ─────────────────────────────────────────
+    document.getElementById('copy-btn').addEventListener('click', function() {
+      const text = document.getElementById('prompt-text').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        this.textContent = '✓ Kopiert!';
+        this.classList.add('copied');
+        setTimeout(() => {
+          this.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Kopieren`;
+          this.classList.remove('copied');
+        }, 2200);
+      });
+    });
+
+    // ─── Next Step A: render locally ─────────────────────────
+    document.getElementById('ns-a').addEventListener('click', function() {
+      const promptText = document.getElementById('prompt-text').textContent;
+      alert('Tipp: Kopiere den Prompt und füge ihn in Claude.ai → Artifacts ein. Die lokale Ausführung im Browser ist ohne Backend-API nicht möglich.\n\n' + promptText.slice(0, 200) + '…');
+    });
+
+    // ─── Restart ─────────────────────────────────────────────
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      document.getElementById('product-input').value = '';
+      document.getElementById('target-input').value  = '';
+      document.getElementById('cta-input').value     = '';
+      document.getElementById('usp-input').value     = '';
+      document.getElementById('proof-input').value   = '';
+      document.getElementById('price-input').value   = '';
+      document.getElementById('extra-input').value   = '';
+      document.querySelector('input[name="style"][value="auto"]').checked = true;
+      charCount.textContent = '0';
+      document.getElementById('analysis-output').innerHTML = '';
+      document.getElementById('prompt-text').textContent = '';
+      document.getElementById('prompt-output-area').style.display = 'none';
+      document.getElementById('restart-btn').style.display = 'none';
+      goTo(0);
+    });
+
+    // ─── Scroll Reveal ────────────────────────────────────────
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = `${i * 0.1}s`;
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.how-step').forEach(el => observer.observe(el));
+
+  }());
+  </script>
+</body>
+</html>
