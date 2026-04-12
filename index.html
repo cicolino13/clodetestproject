@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="de" color-scheme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>LandingForge — KI-gestützter Landingpage-Prompt-Generator</title>
+  <meta name="description" content="Aus einem Satz entsteht ein produktionsreifer Landingpage-Prompt. Kein Bla-Bla. Nur präzise Architektur." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            body: ['Source Sans 3', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0a0a0a',
+            paper: '#fafafa',
+            mist: '#f2f0eb',
+            smoke: '#18181b',
+            ash: '#71717a',
+            accent: '#c8622a',
+            'accent-muted': '#e8956a',
+          },
+          letterSpacing: {
+            tight: '-0.03em',
+            tighter: '-0.04em',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-2: #1c1c1e;
+      --border: rgba(255,255,255,0.06);
+      --border-strong: rgba(255,255,255,0.12);
+      --text-primary: #f5f4f0;
+      --text-secondary: #a1a1aa;
+      --text-muted: #52525b;
+      --accent: #c8622a;
+      --accent-glow: rgba(200,98,42,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Source Sans 3', sans-serif;
+      font-weight: 400;
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Atmospheric background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% -10%, rgba(200,98,42,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 110%, rgba(200,98,42,0.04) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Noise texture overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .relative-z { position: relative; z-index: 1; }
+
+    /* Typography */
+    .headline {
+      font-family: 'Fraunces', Georgia, serif;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--accent);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0 0 8px 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      z-index: 1000;
+      transition: top 0.2s;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .card-elevated {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 16px 48px rgba(0,0,0,0.5);
+    }
+
+    /* Inputs */
+    textarea, input[type="text"] {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      padding: 1rem 1.25rem;
+      width: 100%;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    textarea::placeholder, input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.875rem 2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      touch-action: manipulation;
+      transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      background: #d9722f;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(200,98,42,0.35);
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      touch-action: manipulation;
+      transition: border-color 0.2s, color 0.2s, transform 0.15s, background-color 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: var(--accent-glow);
+      transform: translateY(-1px);
+    }
+    .btn-secondary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Option cards for follow-up */
+    .option-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+      touch-action: manipulation;
+      text-align: left;
+    }
+    .option-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      transform: translateY(-2px);
+    }
+    .option-card.selected {
+      border-color: var(--accent);
+      background: rgba(200,98,42,0.12);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .option-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Step indicator */
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background-color 0.3s, transform 0.3s;
+    }
+    .step-dot.active {
+      background: var(--accent);
+      transform: scale(1.5);
+    }
+    .step-dot.done {
+      background: rgba(200,98,42,0.5);
+    }
+
+    /* Analysis badge */
+    .analysis-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      background: rgba(200,98,42,0.12);
+      border: 1px solid rgba(200,98,42,0.3);
+      border-radius: 99px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--accent-muted, #e8956a);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Prompt output */
+    .prompt-output {
+      background: #0d1117;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      color: #c9d1d9;
+      padding: 1.5rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 28rem;
+      overflow-y: auto;
+    }
+
+    /* Copy button */
+    .copy-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 0.375rem 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      transition: background-color 0.2s, color 0.2s;
+      touch-action: manipulation;
+    }
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.12);
+      color: var(--text-primary);
+    }
+    .copy-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent) var(--progress, 0%), rgba(255,255,255,0.06) var(--progress, 0%));
+      border-radius: 99px;
+      transition: --progress 0.4s ease;
+    }
+
+    /* Section transitions */
+    .section-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .section-panel.visible {
+      display: block;
+      animation: fadeSlideIn 0.35s ease forwards;
+    }
+    @keyframes fadeSlideIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Staggered load */
+    [data-stagger] { opacity: 0; transform: translateY(16px); }
+    [data-stagger].loaded { animation: fadeSlideIn 0.5s ease forwards; }
+
+    /* Scrollbar */
+    .prompt-output::-webkit-scrollbar { width: 6px; }
+    .prompt-output::-webkit-scrollbar-track { background: transparent; }
+    .prompt-output::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+    /* Tag chips */
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 0.2rem 0.625rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Hero divider line */
+    .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    @media (max-width: 640px) {
+      .prompt-output { font-size: 0.75rem; max-height: 20rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Zum Hauptinhalt springen</a>
+
+  <!-- Header -->
+  <header class="relative-z px-6 py-5 flex items-center justify-between border-b border-white/5">
+    <div class="flex items-center gap-3">
+      <span aria-hidden="true" class="inline-block">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="#c8622a" opacity="0.15"/>
+          <path d="M7 21L13 7L19 21M9.5 15.5H16.5" stroke="#c8622a" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="font-display font-semibold text-lg text-paper tracking-tight" style="letter-spacing:-0.02em;">LandingForge</span>
+    </div>
+    <span class="tag-chip hidden sm:inline-flex">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+        <circle cx="5" cy="5" r="4" stroke="#71717a" stroke-width="1.2"/>
+        <circle cx="5" cy="5" r="1.5" fill="#c8622a"/>
+      </svg>
+      Beta v0.1
+    </span>
+  </header>
+
+  <main id="main" class="relative-z max-w-2xl mx-auto px-6 py-16">
+
+    <!-- Hero -->
+    <section aria-labelledby="hero-heading" data-stagger style="animation-delay:0.05s">
+      <p class="analysis-badge mb-5">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M6 1L7.5 4.5L11 5L8.5 7.5L9 11L6 9.5L3 11L3.5 7.5L1 5L4.5 4.5L6 1Z" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        </svg>
+        KI Prompt-Architekt
+      </p>
+      <h1 id="hero-heading" class="headline text-paper mb-4" style="font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 600;">
+        Ein Satz.<br />
+        <em style="font-weight:300; color: #e8956a;">Produktionsreife Landingpage.</em>
+      </h1>
+      <p class="text-lg mb-8" style="color: var(--text-secondary); max-width: 52ch; line-height: 1.7;">
+        Beschreibe dein Produkt — LandingForge analysiert strategische Hebel, wählt die passende Ästhetik und generiert einen präzisen Copy-Paste-Prompt für Claude, ChatGPT oder Gemini.
+      </p>
+
+      <!-- Progress dots -->
+      <div class="flex items-center gap-2 mb-10" role="progressbar" aria-label="Fortschritt" aria-valuenow="1" aria-valuemin="1" aria-valuemax="3" id="progress-dots">
+        <div class="step-dot active" id="dot-1" title="Schritt 1: Eingabe"></div>
+        <div style="height:1px;width:24px;background:var(--border)"></div>
+        <div class="step-dot" id="dot-2" title="Schritt 2: Präzisierung"></div>
+        <div style="height:1px;width:24px;background:var(--border)"></div>
+        <div class="step-dot" id="dot-3" title="Schritt 3: Prompt"></div>
+        <span class="ml-3 text-xs" style="color: var(--text-muted)" id="step-label">Schritt 1 von 3</span>
+      </div>
+    </section>
+
+    <!-- Step 1: Input -->
+    <section id="step-1" class="section-panel visible card-elevated p-7 mb-6" aria-labelledby="step1-heading">
+      <h2 id="step1-heading" class="headline text-paper mb-1" style="font-size:1.375rem; font-weight:600;">Beschreibe dein Produkt</h2>
+      <p class="text-sm mb-5" style="color:var(--text-secondary);">Ein Satz reicht. Mehr ist willkommen.</p>
+      <div>
+        <label for="product-input" class="block text-sm font-medium mb-2" style="color:var(--text-secondary);">Produkt / Service / Idee</label>
+        <textarea
+          id="product-input"
+          rows="4"
+          placeholder="z.B. „Ein SaaS-Tool das Startups hilft, ihre Investoren-Updates in 5 Minuten zu schreiben" oder „Mein Fotografie-Portfolio für Hochzeiten in Berlin""
+          aria-required="true"
+          autocomplete="off"
+        ></textarea>
+        <p class="text-xs mt-2" style="color: var(--text-muted);" id="char-count">0 Zeichen</p>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-3 items-center">
+        <button class="btn-primary" id="analyze-btn" type="button" aria-label="Eingabe analysieren und weiter">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1L15 8L8 15" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1 8H15" stroke="white" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          Analysieren &amp; weiter
+        </button>
+        <span class="text-xs" style="color:var(--text-muted);">Keine Anmeldung nötig</span>
+      </div>
+    </section>
+
+    <!-- Step 2: Follow-up question -->
+    <section id="step-2" class="section-panel card-elevated p-7 mb-6" aria-labelledby="step2-heading">
+      <div class="flex items-start gap-3 mb-5">
+        <span aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="9" stroke="#c8622a" stroke-width="1.5"/>
+            <path d="M10 6V10.5M10 13.5V14" stroke="#c8622a" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <h2 id="step2-heading" class="headline text-paper" style="font-size:1.25rem; font-weight:600;">Eine Folgefrage</h2>
+          <p class="text-sm mt-0.5" style="color:var(--text-secondary);" id="followup-question-text">Was ist das primäre Ziel der Seite?</p>
+        </div>
+      </div>
+
+      <!-- Analysis preview -->
+      <div class="mb-6 p-4 rounded-xl" style="background:rgba(200,98,42,0.07); border:1px solid rgba(200,98,42,0.15);">
+        <p class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:var(--accent);">Meine Analyse</p>
+        <div id="analysis-output" class="text-sm space-y-2" style="color:var(--text-secondary);">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div id="followup-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5" role="radiogroup" aria-labelledby="step2-heading">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Custom input -->
+      <div class="mb-5">
+        <label for="custom-followup" class="block text-sm mb-2" style="color:var(--text-secondary);">Oder eigene Antwort:</label>
+        <input type="text" id="custom-followup" placeholder="Freier Text…" autocomplete="off" />
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button class="btn-primary" id="generate-btn" type="button" aria-label="Prompt generieren">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 8H14M9 3L14 8L9 13" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Prompt generieren
+        </button>
+        <button class="btn-secondary" id="skip-followup-btn" type="button">Überspringen</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Result -->
+    <section id="step-3" class="section-panel" aria-labelledby="step3-heading">
+
+      <!-- Strategy summary card -->
+      <div class="card p-6 mb-5" id="strategy-card">
+        <p class="analysis-badge mb-4">Strategischer Hebel</p>
+        <p id="strategy-text" class="text-base" style="color:var(--text-secondary); line-height:1.7;"></p>
+        <div class="divider"></div>
+        <div class="flex flex-wrap gap-2" id="strategy-tags"></div>
+      </div>
+
+      <!-- Prompt output -->
+      <div class="card-elevated p-6 mb-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="step3-heading" class="headline text-paper" style="font-size:1.25rem; font-weight:600;">Dein Generator-Prompt</h2>
+          <span class="tag-chip">Copy-Paste-fertig</span>
+        </div>
+        <div class="relative">
+          <div class="prompt-output" id="prompt-output" role="region" aria-label="Generierter Prompt" tabindex="0"></div>
+          <button class="copy-btn" id="copy-btn" type="button" aria-label="Prompt kopieren">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true" id="copy-icon">
+              <rect x="4.5" y="4.5" width="7" height="8" rx="1.5" stroke="currentColor" stroke-width="1.25"/>
+              <path d="M1 8.5V2C1 1.44772 1.44772 1 2 1H8.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+            </svg>
+            <span id="copy-label">Kopieren</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Next steps -->
+      <div class="card p-6">
+        <h3 class="text-sm font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted);">Nächste Schritte</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a href="#" class="option-card group" id="next-a" aria-label="Seite direkt hier generieren">
+            <p class="font-semibold text-paper mb-1 flex items-center gap-2">
+              <span class="text-accent text-sm font-mono">A</span> Seite hier generieren
+            </p>
+            <p class="text-sm" style="color:var(--text-secondary);">Basierend auf dem Prompt direkt eine Seite erstellen</p>
+          </a>
+          <a href="#" class="option-card" id="next-b" aria-label="Texte strategisch nachschärfen">
+            <p class="font-semibold text-paper mb-1 flex items-center gap-2">
+              <span class="text-accent text-sm font-mono">B</span> Texte nachschärfen
+            </p>
+            <p class="text-sm" style="color:var(--text-secondary);">Copy strategisch verbessern &amp; Headlines optimieren</p>
+          </a>
+          <a href="#" class="option-card" id="next-c" aria-label="Bildgenerierungs-Prompts erstellen">
+            <p class="font-semibold text-paper mb-1 flex items-center gap-2">
+              <span class="text-accent text-sm font-mono">C</span> Foto-Prompts erstellen
+            </p>
+            <p class="text-sm" style="color:var(--text-secondary);">Bildgenerierungs-Prompts für echte Fotos</p>
+          </a>
+          <a href="#" class="option-card" id="next-d" aria-label="Deployment-Stack besprechen">
+            <p class="font-semibold text-paper mb-1 flex items-center gap-2">
+              <span class="text-accent text-sm font-mono">D</span> Deployment-Stack
+            </p>
+            <p class="text-sm" style="color:var(--text-secondary);">Tech-Stack für Live-Deployment besprechen</p>
+          </a>
+        </div>
+        <p class="text-sm mt-5" style="color:var(--text-muted);">
+          Kopiere den Prompt in
+          <span style="color:var(--text-secondary);">Claude Artifacts, ChatGPT Canvas oder Google Gemini Canvas</span>
+          — oder wähle eine Option oben.
+        </p>
+      </div>
+
+      <!-- Restart -->
+      <div class="mt-6 flex justify-center">
+        <button class="btn-secondary" id="restart-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M1 7C1 3.68629 3.68629 1 7 1C9.12 1 10.97 2.09 12 3.74" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M13 7C13 10.3137 10.3137 13 7 13C4.88 13 3.03 11.91 2 10.26" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M12 1L12 4H9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 13L2 10H5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Neuen Prompt starten
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative-z border-t border-white/5 mt-24 py-8 px-6 text-center">
+    <p class="text-xs" style="color:var(--text-muted);">LandingForge — Kein API-Key nötig. Deine Eingaben verlassen deinen Browser nicht.</p>
+  </footer>
+
+  <script>
+  (function() {
+    'use strict';
+
+    // ── DOM refs ──────────────────────────────────────────────────────────────
+    const productInput    = document.getElementById('product-input');
+    const charCount       = document.getElementById('char-count');
+    const analyzeBtn      = document.getElementById('analyze-btn');
+    const step1           = document.getElementById('step-1');
+    const step2           = document.getElementById('step-2');
+    const step3           = document.getElementById('step-3');
+    const followupQ       = document.getElementById('followup-question-text');
+    const followupOpts    = document.getElementById('followup-options');
+    const analysisOut     = document.getElementById('analysis-output');
+    const customFollowup  = document.getElementById('custom-followup');
+    const generateBtn     = document.getElementById('generate-btn');
+    const skipBtn         = document.getElementById('skip-followup-btn');
+    const promptOutput    = document.getElementById('prompt-output');
+    const strategyText    = document.getElementById('strategy-text');
+    const strategyTags    = document.getElementById('strategy-tags');
+    const copyBtn         = document.getElementById('copy-btn');
+    const copyLabel       = document.getElementById('copy-label');
+    const copyIcon        = document.getElementById('copy-icon');
+    const restartBtn      = document.getElementById('restart-btn');
+    const dot1            = document.getElementById('dot-1');
+    const dot2            = document.getElementById('dot-2');
+    const dot3            = document.getElementById('dot-3');
+    const stepLabel       = document.getElementById('step-label');
+
+    let analysisData = {};
+    let selectedOption = null;
+
+    // ── Stagger load ──────────────────────────────────────────────────────────
+    document.querySelectorAll('[data-stagger]').forEach((el, i) => {
+      const delay = parseFloat(el.style.animationDelay || '0') + i * 0.08;
+      setTimeout(() => el.classList.add('loaded'), delay * 1000);
+    });
+
+    // ── Character count ───────────────────────────────────────────────────────
+    productInput.addEventListener('input', () => {
+      charCount.textContent = productInput.value.length + ' Zeichen';
+    });
+
+    // ── Step utilities ────────────────────────────────────────────────────────
+    function showStep(stepEl, dotEl, labelText) {
+      [step1, step2, step3].forEach(s => {
+        s.classList.remove('visible');
+        setTimeout(() => { if (!s.classList.contains('visible')) s.style.display = 'none'; }, 400);
+      });
+      [dot1, dot2, dot3].forEach(d => d.classList.remove('active'));
+      stepEl.style.display = 'block';
+      setTimeout(() => stepEl.classList.add('visible'), 10);
+      dotEl.classList.add('active');
+      stepLabel.textContent = labelText;
+    }
+
+    // ── Analysis engine ───────────────────────────────────────────────────────
+    function analyzeInput(text) {
+      const t = text.toLowerCase();
+
+      // Detect language
+      const isGerman = /[äöüß]|und|der|die|das|ein|für|mit|von|ist/.test(t);
+      const lang = isGerman ? 'de' : 'en';
+
+      // Detect product type
+      const isSaaS    = /saas|software|tool|app|platform|dashboard|api/.test(t);
+      const isAgency  = /agentur|agency|studio|consultant|beratung/.test(t);
+      const isEcom    = /shop|store|produkt|product|kaufen|buy|bestellen/.test(t);
+      const isService = /coaching|training|kurs|course|workshop|freelance|dienstleistung/.test(t);
+      const isPortfolio = /portfolio|fotograf|photographer|designer|artist|künstler/.test(t);
+      const isContent  = /blog|content|newsletter|media|verlag|publishing/.test(t);
+
+      // Detect audience signals
+      const isB2B      = /startup|unternehmen|business|team|firma|company|b2b|enterprise|cto|ceo|manager/.test(t);
+      const isCreative = /kreativ|creative|design|art|musik|photo|foto|branding/.test(t);
+      const isTech     = /developer|entwickler|api|code|github|devops|tech|ingenieur/.test(t);
+      const isConsumer = /nutzer|user|persönlich|personal|alltag|lifestyle/.test(t);
+
+      // Strategic gap hypothesis
+      let gap, gapReason;
+      if (isSaaS && isB2B) {
+        gap = 'Clarity-Gap';
+        gapReason = 'B2B-Software-Käufer wollen in 5 Sekunden verstehen, was sich verändert — nicht was das Produkt ist. Scharfe Outcome-Copy und ein visueller Ablauf sind der Hebel.';
+      } else if (isPortfolio || isCreative) {
+        gap = 'Trust-Gap';
+        gapReason = 'Bei kreativen Dienstleistungen kauft man die Person, nicht das Angebot. Social Proof (Testimonials, Logos, Ergebnisse) und eine unverwechselbare Ästhetik entscheiden.';
+      } else if (isService || isAgency) {
+        gap = 'Trust-Gap';
+        gapReason = 'Dienstleistungen sind erst nach dem Kauf erlebbar. Der Engpass ist Vertrauen — konkrete Ergebnisse, Kundenstimmen und ein transparenter Prozess bauen es auf.';
+      } else if (isEcom) {
+        gap = 'Urgency-Gap';
+        gapReason = 'Produkte brauchen einen Grund, jetzt zu handeln. Limitierung, soziale Signale und eine direkte Nutzenfokussierung lösen den Kaufimpuls aus.';
+      } else if (isTech) {
+        gap = 'Complexity-Gap';
+        gapReason = 'Technische Zielgruppen sind skeptisch — sie wollen verstehen, wie es funktioniert, bevor sie vertrauen. Eine klare "How it Works"-Sektion und technische Glaubwürdigkeit sind der Hebel.';
+      } else {
+        gap = 'Clarity-Gap';
+        gapReason = 'Das Wertversprechen muss kristallklar sein. Die Zielgruppe entscheidet in 3 Sekunden — eine präzise Headline und ein sofort verständlicher Nutzen sind der Hebel.';
+      }
+
+      // Aesthetic direction
+      let aesthetic, aestheticReason, palette, fonts, sections;
+      if (isTech || (isSaaS && isB2B)) {
+        aesthetic = 'Technical/Precise';
+        aestheticReason = 'Dunkler Hintergrund, Monospace-Akzente, technische Glaubwürdigkeit';
+        palette = { bg: '#0a0a0a', surface: '#111113', accent: '#38bdf8', text: '#e2e8f0', textMuted: '#64748b' };
+        fonts = 'Space Mono + Satoshi';
+      } else if (isPortfolio || isCreative || isAgency) {
+        if (isPortfolio) {
+          aesthetic = 'Luxury/Refined';
+          aestheticReason = 'Serif-Headlines, viel Weißraum, editorial Feel für Premiumpositionierung';
+          palette = { bg: '#fafafa', surface: '#ffffff', accent: '#1a1a1a', text: '#18181b', textMuted: '#71717a' };
+          fonts = 'Instrument Serif + Geist Sans';
+        } else {
+          aesthetic = 'Brutalist/Raw';
+          aestheticReason = 'Starke Typographie-Kontraste, anti-generisches Layout als Differenzierungsmerkmal';
+          palette = { bg: '#f5f0e8', surface: '#ffffff', accent: '#e63000', text: '#0a0a0a', textMuted: '#5a5a5a' };
+          fonts = 'Syne + Inter Tight';
+        }
+      } else if (isService && !isSaaS) {
+        aesthetic = 'Warm/Human';
+        aestheticReason = 'Organische Formen, warme Farben, menschliche Nähe als Vertrauenssignal';
+        palette = { bg: '#faf7f2', surface: '#ffffff', accent: '#c8622a', text: '#2d2118', textMuted: '#8b6f4e' };
+        fonts = 'Fraunces + Source Sans 3';
+      } else if (isContent) {
+        aesthetic = 'Editorial/Magazine';
+        aestheticReason = 'Starke Typographie-Hierarchie, Spalten-Layout für Content-Plattformen';
+        palette = { bg: '#ffffff', surface: '#f8f8f6', accent: '#1a1a1a', text: '#0a0a0a', textMuted: '#6b6b6b' };
+        fonts = 'Playfair Display + DM Sans';
+      } else {
+        aesthetic = 'Warm/Human';
+        aestheticReason = 'Nahbare Ästhetik, die Vertrauen aufbaut und den Menschen in den Vordergrund stellt';
+        palette = { bg: '#faf7f2', surface: '#ffffff', accent: '#c8622a', text: '#1c1814', textMuted: '#7a6a5a' };
+        fonts = 'Bricolage Grotesque + Libre Franklin';
+      }
+
+      // Sections
+      const baseSections = ['Hero + CTA (immer)', 'Final CTA (immer)'];
+      const gapSections = {
+        'Trust-Gap': ['Social Proof Bar (Logos/Zahlen)', 'Testimonials / Case Study', 'FAQ'],
+        'Clarity-Gap': ['Problem/Pain', 'Features/Lösung (Bento-Grid)', 'How it Works (3 Schritte)'],
+        'Urgency-Gap': ['Problem/Pain', 'Scarcity/Zeitdruck', 'Testimonials'],
+        'Complexity-Gap': ['How it Works (3 Schritte)', 'Features/Lösung', 'FAQ'],
+        'Price-Gap': ['ROI-Argumentation', 'Pricing-Tabelle', 'Testimonials', 'Garantie'],
+      };
+      sections = [...baseSections, ...(gapSections[gap] || [])];
+
+      // Follow-up question context
+      const followupQuestion = lang === 'de'
+        ? 'Was ist das primäre Ziel der Seite?'
+        : 'What is the primary goal of this page?';
+      const followupOptions = lang === 'de' ? [
+        { label: 'E-Mail/Lead erfassen', value: 'lead' },
+        { label: 'Kauf / Buchung auslösen', value: 'purchase' },
+        { label: 'Demo anfragen', value: 'demo' },
+        { label: 'Portfolio zeigen / Vertrauen aufbauen', value: 'trust' },
+      ] : [
+        { label: 'Capture email / lead', value: 'lead' },
+        { label: 'Drive purchase / booking', value: 'purchase' },
+        { label: 'Request demo', value: 'demo' },
+        { label: 'Showcase portfolio / build trust', value: 'trust' },
+      ];
+
+      return { gap, gapReason, aesthetic, aestheticReason, palette, fonts, sections, followupQuestion, followupOptions, lang, isSaaS, isCreative, isPortfolio, isB2B };
+    }
+
+    // ── Prompt generator ──────────────────────────────────────────────────────
+    function generatePrompt(input, analysis, ctaGoal) {
+      const { gap, aesthetic, palette, fonts, sections, lang, gapReason } = analysis;
+      const font1 = fonts.split('+')[0].trim();
+      const font2 = fonts.split('+')[1].trim();
+
+      const ctaMap = {
+        lead:     { de: 'Kostenlos starten', en: 'Get started free' },
+        purchase: { de: 'Jetzt kaufen', en: 'Buy now' },
+        demo:     { de: 'Demo anfordern', en: 'Request a demo' },
+        trust:    { de: 'Kontakt aufnehmen', en: 'Get in touch' },
+        default:  { de: '⚠️ ANPASSEN: CTA-Text', en: '⚠️ CUSTOMIZE: CTA text' },
+      };
+      const ctaText = (ctaMap[ctaGoal] || ctaMap.default)[lang];
+      const isDark = palette.bg.startsWith('#0') || palette.bg.startsWith('#1');
+
+      const sectionList = sections.map((s, i) => `  ${i + 1}. ${s}`).join('\n');
+      const fontUrl = encodeURIComponent(`${font1.replace(/ /g,'+')}:wght@300;400;600;700|${font2.replace(/ /g,'+')}`);
+
+      return `Du bist ein Senior Frontend Engineer & Conversion-Designer. Erstelle eine vollständige, produktionsreife Landingpage als einzelne HTML-Datei (kein externer CSS, kein externer JS außer den explizit genannten CDNs).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRODUKT / KONTEXT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Produkt: ⚠️ ANPASSEN: ${input.substring(0, 120)}
+Zielgruppe: ⚠️ ANPASSEN: [Präzisiere die Zielgruppe]
+Primäres Ziel: ${ctaGoal !== 'skip' ? ctaGoal : '⚠️ ANPASSEN: Hauptziel der Seite'}
+CTA-Text: ${ctaText}
+USP (Alleinstellungsmerkmal): ⚠️ ANPASSEN: [Was macht euch einzigartig in einem Satz]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STRATEGISCHER HEBEL: ${gap}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${gapReason}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SEKTIONEN (in dieser Reihenfolge bauen)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${sectionList}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ÄSTHETISCHE RICHTUNG: ${aesthetic}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${analysis.aestheticReason}
+
+Farbpalette (CSS Custom Properties auf :root):
+  --bg:          ${palette.bg}
+  --surface:     ${palette.surface}
+  --accent:      ${palette.accent}
+  --text:        ${palette.text}
+  --text-muted:  ${palette.textMuted}
+
+Font-Pairing: ${fonts}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=${font1.replace(/ /g,'+')}:wght@300;400;600;700&family=${font2.replace(/ /g,'+')}:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+Typografie-Regeln:
+  - Headlines: font-family: '${font1}'; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance
+  - Body: font-family: '${font2}'; line-height: 1.65; max-width: 65ch
+  - clamp() für responsive Headlines: clamp(2rem, 5vw, ${aesthetic === 'Brutalist/Raw' ? '5rem' : '3.5rem'})
+  - Kein Inter, Roboto, Arial als alleinige Wahl
+
+Hintergrund & Atmosphäre:
+  - Nie nur eine solide Farbe — nutze subtile radiale Gradients an 2–3 strategischen Positionen
+  - SVG feTurbulence Noise-Overlay (opacity: 0.02–0.04, mix-blend-mode: overlay)
+  ${isDark ? '- Atmosphärische Glows: radiale Gradients mit der Akzentfarbe (opacity: 0.05–0.08)' : '- Grain-Textur auf Sections für Tiefe'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+KONKRETE COPY (alle Texte auf ⚠️ ANPASSEN prüfen)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Hero Headline (präzise, benefit-fokussiert):
+  ⚠️ ANPASSEN: [Outcome in max. 6–8 Wörtern — was verändert sich für die Zielgruppe?]
+
+Hero Subline (1–2 Sätze):
+  ⚠️ ANPASSEN: [Wer ist es für, was macht es, wie schnell/einfach]
+
+${gap === 'Clarity-Gap' || gap === 'Complexity-Gap' ? `How it Works (3 Schritte):
+  Schritt 1: ⚠️ ANPASSEN: [Erste Aktion / Einstieg]
+  Schritt 2: ⚠️ ANPASSEN: [Kern-Prozess]
+  Schritt 3: ⚠️ ANPASSEN: [Ergebnis / Transformation]
+` : ''}${gap === 'Trust-Gap' ? `Testimonials (3 Stück):
+  "⚠️ ANPASSEN: [Konkretes Ergebnis in Anführungszeichen]" — Name, Rolle/Firma
+` : ''}${gap === 'Urgency-Gap' ? `Urgency-Element:
+  ⚠️ ANPASSEN: [Limitierung / Zeitraum / Anzahl verbleibender Plätze]
+` : ''}Features (3–4 Kernvorteile):
+  ⚠️ ANPASSEN: Feature 1 — konkreter Benefit, nicht Feature-Name
+  ⚠️ ANPASSEN: Feature 2 — konkreter Benefit, nicht Feature-Name
+  ⚠️ ANPASSEN: Feature 3 — konkreter Benefit, nicht Feature-Name
+
+FAQ (3–5 Fragen, echte Einwände adressieren):
+  ⚠️ ANPASSEN: "Für wen ist das genau?" / "Was kostet es?" / "Wie schnell sehe ich Ergebnisse?"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TECHNISCHES GERÜST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Tailwind CSS via CDN: <script src="https://cdn.tailwindcss.com"><\/script>
+- Tailwind Config inline mit theme.extend für Custom Colors und Fonts
+- Vanilla JS am Ende von </body>
+- IntersectionObserver für Scroll-Reveals (staggered fade-in + translateY)
+- scroll-behavior: smooth auf html
+- <meta name="theme-color" content="${palette.bg}">
+- color-scheme: ${isDark ? 'dark' : 'light'} auf <html>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SVG-FIRST-MANDAT (PFLICHT — keine Ausnahmen)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✗ KEIN <img>-Tag. KEINE externen Bild-URLs. KEIN Base64.
+✓ Hero-Visual: Handcodiertes Inline-SVG, thematisch passend zum Produkt
+  - Mindestens 15 SVG-Elemente
+  - Subtile Animationen mit <animate> oder CSS
+  - Keine generischen Grafiken — das SVG soll das Produkt kommunizieren
+✓ Icons: Inline-SVGs im Lucide-Stil (stroke-width="1.5", fill="none")
+✓ Dekorative SVGs: aria-hidden="true"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MOTION & INTERACTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Page Load: Staggered fade-in mit inkrementellen animation-delay (0ms, 80ms, 160ms, …)
+- Scroll-Reveals: IntersectionObserver, nur transform und opacity animieren
+- NIEMALS transition: all — Properties explizit listen
+- Cards: translateY(-4px) + verstärkter Schatten on :hover
+- @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACCESSIBILITY (Pflicht)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Skip-Link zu <main id="main"> am Anfang des <body>
+- <button> für Aktionen, <a href> für Navigation
+- Hierarchische Headings (h1 → h2 → h3, kein Level überspringen)
+- :focus-visible Ring auf allen interaktiven Elementen (outline: 2px solid var(--accent); outline-offset: 3px)
+- Icon-only Buttons: aria-label
+- touch-action: manipulation auf allen Buttons/Links
+- FAQ mit <details> + <summary> und Schema.org FAQPage JSON-LD
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ANTI-SLOP-REGELN (ABSOLUT VERBOTEN)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Verbotene Wörter in der Copy:
+  ✗ "revolutionär", "bahnbrechend", "cutting-edge", "state-of-the-art"
+  ✗ "seamless", "nahtlos", "reibungslos" (als Adjektive ohne Kontext)
+  ✗ "Unleash", "Empower", "Transform your [X]", "The future of [X]"
+  ✗ "robust", "skalierbar", "best-in-class", "world-class"
+  ✗ "leverage", "utilize", "innovative", "game-changing"
+  Stattdessen: Konkrete Zahlen, echte Outcomes, spezifische Verben
+
+Verbotene Visuals:
+  ✗ Lila-Neon-Gradients auf weißem Hintergrund
+  ✗ Drei identische Cards mit Icon-Headline-Text-Muster ohne Charakter
+  ✗ Stock-Foto-Platzhalter jeder Art
+  ✗ Übermäßiger Emoji-Einsatz (max. 2 pro gesamter Seite)
+  ✗ placehold.it oder Unsplash-URLs
+
+Verbotener Code:
+  ✗ <div onClick> statt <button> oder <a>
+  ✗ transition: all — immer explizite Properties
+  ✗ outline: none ohne :focus-visible Ersatz
+  ✗ <img src="..."> Tags jeder Art
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LAYOUT & WHITESPACE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Sektionen: min. padding 6rem 0 Desktop, 4rem 0 Mobile
+- Pures #000 / #fff verboten — gebrochene Töne verwenden
+- CSS Grid mit auto-fit für responsive Layouts
+- Experimentiere mit Asymmetrie: nicht alle Sektionen mittig
+- Borders: box-shadow: 0 0 0 1px rgba(0,0,0,0.07) statt harter border
+- Border-Radius: 16px–24px (nicht 4px)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRÄ-OUTPUT-CHECKLISTE (vor dem Generieren prüfen)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+□ Sind ALLE ⚠️ ANPASSEN-Marker durch konkreten, überzeugenden Inhalt ersetzt?
+□ Ist der strategische Hebel (${gap}) in Layout und Copy sichtbar?
+□ Ist kein einziger <img>-Tag in der Ausgabe?
+□ Sind alle Icons Inline-SVGs?
+□ Ist das Hero-Visual ein handcodiertes, thematisches SVG (min. 15 Elemente)?
+□ Gibt es einen Skip-Link zu <main>?
+□ Ist @media (prefers-reduced-motion: reduce) implementiert?
+□ Sind alle verbotenen Wörter aus der Copy entfernt?
+□ Ist transition: all nirgends zu finden?
+□ Haben alle interaktiven Elemente :focus-visible?
+□ Ist FAQ mit <details>/<summary> und JSON-LD umgesetzt?
+□ Rendern alle Sektionen korrekt auf Mobile (320px+)?
+
+Aktiviere dein Code-Vorschaufenster und rendere jetzt.`;
+    }
+
+    // ── Step 1 → Step 2 ───────────────────────────────────────────────────────
+    analyzeBtn.addEventListener('click', () => {
+      const input = productInput.value.trim();
+      if (input.length < 10) {
+        productInput.focus();
+        productInput.style.borderColor = '#ef4444';
+        setTimeout(() => productInput.style.borderColor = '', 2000);
+        return;
+      }
+
+      analysisData = analyzeInput(input);
+
+      // Populate analysis preview
+      analysisOut.innerHTML = `
+        <p><strong style="color:var(--text-primary)">Produkt-Typ:</strong> ${analysisData.isSaaS ? 'Software / SaaS' : analysisData.isPortfolio ? 'Portfolio / Kreativ' : analysisData.isCreative ? 'Kreativbranche' : 'Service / Dienstleistung'}</p>
+        <p><strong style="color:var(--text-primary)">Ästhetik:</strong> ${analysisData.aesthetic}</p>
+        <p><strong style="color:var(--text-primary)">Strateg. Engpass:</strong> ${analysisData.gap}</p>
+        <p><strong style="color:var(--text-primary)">Fonts:</strong> ${analysisData.fonts}</p>
+        <p><strong style="color:var(--text-primary)">Sektionen:</strong> ${analysisData.sections.length} ausgewählt</p>
+      `;
+
+      // Populate follow-up question
+      followupQ.textContent = analysisData.followupQuestion;
+
+      // Populate options
+      followupOpts.innerHTML = '';
+      selectedOption = null;
+      analysisData.followupOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', 'false');
+        btn.dataset.value = opt.value;
+        btn.innerHTML = `<span class="font-medium text-sm" style="color:var(--text-primary)">${opt.label}</span>`;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#followup-options .option-card').forEach(c => {
+            c.classList.remove('selected');
+            c.setAttribute('aria-checked', 'false');
+          });
+          btn.classList.add('selected');
+          btn.setAttribute('aria-checked', 'true');
+          selectedOption = opt.value;
+          customFollowup.value = '';
+        });
+        followupOpts.appendChild(btn);
+      });
+
+      dot1.classList.remove('active');
+      dot1.classList.add('done');
+      showStep(step2, dot2, 'Schritt 2 von 3');
+      step2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // ── Step 2 → Step 3 ───────────────────────────────────────────────────────
+    function doGenerate() {
+      const input = productInput.value.trim();
+      const goal = customFollowup.value.trim() || selectedOption || 'skip';
+
+      const prompt = generatePrompt(input, analysisData, goal);
+      promptOutput.textContent = prompt;
+
+      // Strategy card
+      strategyText.textContent = analysisData.gapReason;
+      strategyTags.innerHTML = [
+        analysisData.gap,
+        analysisData.aesthetic,
+        analysisData.fonts,
+        `${analysisData.sections.length} Sektionen`,
+      ].map(t => `<span class="tag-chip">${t}</span>`).join('');
+
+      dot2.classList.remove('active');
+      dot2.classList.add('done');
+      showStep(step3, dot3, 'Schritt 3 von 3');
+      setTimeout(() => step3.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+
+    generateBtn.addEventListener('click', doGenerate);
+    skipBtn.addEventListener('click', doGenerate);
+
+    // ── Copy button ───────────────────────────────────────────────────────────
+    copyBtn.addEventListener('click', async () => {
+      const text = promptOutput.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyLabel.textContent = 'Kopiert!';
+        copyIcon.innerHTML = '<path d="M2 6L5.5 9.5L11 3" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+        copyBtn.style.borderColor = 'rgba(74,222,128,0.4)';
+        copyBtn.style.color = '#4ade80';
+        setTimeout(() => {
+          copyLabel.textContent = 'Kopieren';
+          copyIcon.innerHTML = '<rect x="4.5" y="4.5" width="7" height="8" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M1 8.5V2C1 1.44772 1.44772 1 2 1H8.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>';
+          copyBtn.style.borderColor = '';
+          copyBtn.style.color = '';
+        }, 2500);
+      } catch {
+        copyBtn.style.borderColor = '#ef4444';
+        copyLabel.textContent = 'Manuell kopieren';
+        setTimeout(() => {
+          copyBtn.style.borderColor = '';
+          copyLabel.textContent = 'Kopieren';
+        }, 2000);
+      }
+    });
+
+    // ── Restart ───────────────────────────────────────────────────────────────
+    restartBtn.addEventListener('click', () => {
+      productInput.value = '';
+      charCount.textContent = '0 Zeichen';
+      customFollowup.value = '';
+      selectedOption = null;
+      analysisData = {};
+
+      [dot1, dot2, dot3].forEach(d => {
+        d.classList.remove('active', 'done');
+      });
+      dot1.classList.add('active');
+      stepLabel.textContent = 'Schritt 1 von 3';
+
+      showStep(step1, dot1, 'Schritt 1 von 3');
+      setTimeout(() => {
+        step1.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        productInput.focus();
+      }, 100);
+    });
+
+    // ── Next step cards (next actions) ────────────────────────────────────────
+    ['next-a', 'next-b', 'next-c', 'next-d'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          el.style.borderColor = 'var(--accent)';
+          setTimeout(() => el.style.borderColor = '', 1500);
+          if (id === 'next-a') {
+            alert('Tipp: Kopiere den Prompt und öffne Claude.ai → Artifacts, um die Seite direkt rendern zu lassen.');
+          }
+        });
+      }
+    });
+
+    // ── Keyboard: Enter in step 1 input ──────────────────────────────────────
+    productInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.metaKey) analyzeBtn.click();
+    });
+
+  })();
+  </script>
+</body>
+</html>
