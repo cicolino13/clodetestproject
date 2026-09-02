@@ -1,0 +1,31 @@
+# Calibrated on data/gc_1m.csv (2026-08-25 04:00:00+00:00 -> 2026-09-02 06:01:07+00:00), train/test split 70%/30%.
+# Out-of-sample test result: Trades: 66 | Win rate: 25.8% | Profit factor: 0.90 | Max drawdown: 11.96% | Final equity: 9761.25
+# This is a small, single-regime sample -- paper-trade before trusting it.
+log_level: INFO
+strategy:
+  symbol: XAUUSD
+  timeframe: M1
+  ema_fast: 5
+  ema_slow: 34
+  rsi_period: 14
+  rsi_overbought: 70
+  rsi_oversold: 30
+  atr_period: 14
+  atr_sl_multiple: 1.0
+  atr_tp_multiple: 3.0
+  max_holding_bars: 30
+risk:
+  risk_per_trade_pct: 0.5
+  max_daily_loss_pct: 3.0
+  max_concurrent_positions: 1
+  contract_size: 100
+  min_lot: 0.01
+  max_lot: 5.0
+  lot_step: 0.01
+broker:
+  kind: paper
+  starting_balance: 10000
+  point_size: 0.01
+  spread_points: 20
+  slippage_points: 5
+  commission_per_lot: 0.0
