@@ -11,6 +11,10 @@ Broker-Anbindung (Paper-Trading oder MetaTrader 5).
 > bevor du echtes Geld riskierst, und setze niemals mehr Risiko pro
 > Trade ein, als du verlieren kannst.
 
+> **Komplette Schritt-für-Schritt-Anleitung** (MT5-Terminal einrichten,
+> Verbindung prüfen, Backtest, Paper-Trading, Live-Trading):
+> [docs/ANLEITUNG.md](docs/ANLEITUNG.md)
+
 ## Architektur
 
 ```
