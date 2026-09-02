@@ -31,25 +31,36 @@ Startpunkt) oder echte Orders platziert (erst danach).
 
 ## 2. Projekt vorbereiten
 
-```bash
-git clone <repo-url>
+In PowerShell (Startmenü → „PowerShell"), im Ordner, in dem das Projekt
+liegen soll:
+
+```powershell
+git clone https://github.com/cicolino13/clodetestproject.git
 cd clodetestproject
+git checkout claude/gold-trading-bot-auto-0jz0y8
 
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-source .venv/bin/activate
+.venv\Scripts\activate
 
 pip install -r requirements-dev.txt
 pip install MetaTrader5
 ```
 
+(Auf Linux/Mac/Wine stattdessen `source .venv/bin/activate` zum
+Aktivieren verwenden.)
+
+`git` und `python` müssen vorher installiert sein (git-scm.com bzw.
+python.org — bei der Python-Installation „Add python.exe to PATH"
+ankreuzen), sonst meldet PowerShell den Befehl als unbekannt.
+
 ## 3. Konfiguration anlegen
 
-```bash
-cp config/config.example.yaml config/config.yaml
+```powershell
+copy config\config.example.yaml config\config.yaml
 ```
 
-`config/config.yaml` öffnen und mindestens anpassen:
+`config/config.yaml` öffnen (z. B. `notepad config\config.yaml`) und
+mindestens anpassen:
 
 ```yaml
 strategy:
@@ -61,21 +72,24 @@ broker:
 
 Zugangsdaten kommen **nicht** in diese Datei, sondern als
 Umgebungsvariablen (weglassen, wenn du im Terminal schon eingeloggt
-bist — dann nutzt goldbot einfach die laufende Sitzung):
+bist — dann nutzt goldbot einfach die laufende Sitzung). In derselben
+PowerShell-Sitzung, in der du gleich die Skripte startest:
 
-```bash
-export MT5_LOGIN=12345678
-export MT5_PASSWORD="dein-passwort"
-export MT5_SERVER="BrokerName-Demo"
+```powershell
+$env:MT5_LOGIN = "12345678"
+$env:MT5_PASSWORD = "dein-passwort"
+$env:MT5_SERVER = "BrokerName-Demo"
 # nur falls das Terminal nicht automatisch gefunden wird:
-export MT5_TERMINAL_PATH="C:\Program Files\MetaTrader 5\terminal64.exe"
+$env:MT5_TERMINAL_PATH = "C:\Program Files\MetaTrader 5\terminal64.exe"
 ```
 
-Unter Windows/PowerShell: `$env:MT5_LOGIN = "12345678"` usw.
+Diese Variablen gelten nur für das aktuelle PowerShell-Fenster — nach
+dem Schließen musst du sie beim nächsten Mal neu setzen (oder dauerhaft
+über die Windows-Systemeinstellungen "Umgebungsvariablen" hinterlegen).
 
 ## 4. Verbindung prüfen (platziert keine Orders)
 
-```bash
+```powershell
 python scripts/check_mt5_connection.py --config config/config.yaml
 ```
 
@@ -102,7 +116,7 @@ Diesen Schritt so oft wiederholen, bis alles grün ist, bevor du weitermachst.
 
 ## 5. (Optional, empfohlen) Strategie mit echten Daten kalibrieren
 
-```bash
+```powershell
 python scripts/fetch_yahoo_data.py --symbol GC=F --range 8d --interval 1m --out data/gc_1m.csv
 python scripts/calibrate.py --data data/gc_1m.csv --out config/config.calibrated.yaml
 ```
@@ -116,7 +130,7 @@ für profitabel halten; lies die Kennzahlen im Datei-Header.
 
 ## 6. Backtest laufen lassen
 
-```bash
+```powershell
 python scripts/run_backtest.py --data data/gc_1m.csv --config config/config.yaml
 ```
 
@@ -130,7 +144,7 @@ aussehen.
 Kurse über MT5, simuliert aber alle Fills lokal — **keine echten
 Orders**:
 
-```bash
+```powershell
 python scripts/run_live.py --config config/config.yaml
 ```
 
@@ -147,7 +161,7 @@ broker:
   kind: mt5
 ```
 
-```bash
+```powershell
 python scripts/run_live.py --config config/config.yaml
 ```
 
@@ -159,8 +173,7 @@ erst auf einem echten Konto mit kleinem Kapital und niedrigem
 ## Laufenden Betrieb überwachen
 
 - Logs laufen nach stdout — für Dauerbetrieb umleiten, z. B.
-  `python scripts/run_live.py --config config/config.yaml >> goldbot.log 2>&1`
-  (Windows PowerShell: `... | Tee-Object -FilePath goldbot.log -Append`).
+  `python scripts/run_live.py --config config/config.yaml | Tee-Object -FilePath goldbot.log -Append`.
 - `risk.max_daily_loss_pct` stoppt neue Positionen automatisch für den
   Rest des Handelstags, sobald der Tagesverlust die Grenze erreicht —
   im Log als `Daily loss limit reached` sichtbar.
