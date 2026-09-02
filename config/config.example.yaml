@@ -1,0 +1,34 @@
+# Copy this to config.yaml and adjust. Never commit real broker
+# credentials here -- those go in environment variables (see README).
+
+log_level: INFO
+
+strategy:
+  symbol: XAUUSD
+  timeframe: M1
+  ema_fast: 8
+  ema_slow: 21
+  rsi_period: 14
+  rsi_overbought: 75
+  rsi_oversold: 25
+  atr_period: 14
+  atr_sl_multiple: 1.5
+  atr_tp_multiple: 2.5
+  max_holding_bars: 30
+
+risk:
+  risk_per_trade_pct: 0.5
+  max_daily_loss_pct: 3.0
+  max_concurrent_positions: 1
+  contract_size: 100
+  min_lot: 0.01
+  max_lot: 5.0
+  lot_step: 0.01
+
+broker:
+  kind: paper   # "paper" (simulated fills) or "mt5" (real orders)
+  starting_balance: 10000
+  point_size: 0.01
+  spread_points: 20
+  slippage_points: 5
+  commission_per_lot: 0.0

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# local config with real settings, keep config.example.yaml in git
+config/config.yaml
+
+# historical price data / logs, usually large or account-specific
+data/
+*.log
