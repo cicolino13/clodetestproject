@@ -129,5 +129,10 @@ def build_broker(config: BotConfig):
     elif config.broker.kind == "mt5":
         from goldbot.broker.mt5_broker import MT5Broker
 
-        return MT5Broker(config.broker, config.strategy.symbol, mt5_credentials_from_env())
+        return MT5Broker(
+            config.broker,
+            config.strategy.symbol,
+            mt5_credentials_from_env(),
+            expected_contract_size=config.risk.contract_size,
+        )
     raise ValueError(f"Unknown broker kind: {config.broker.kind}")

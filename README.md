@@ -29,6 +29,9 @@ src/goldbot/
     engine.py             Bar-für-Bar Backtest-Engine
   bot.py                  Live-/Paper-Loop (pollt MT5-Kurse)
 scripts/
+  fetch_yahoo_data.py     Historische Kursdaten laden (Yahoo Finance API)
+  calibrate.py             Parameter-Grid-Search mit Train/Test-Split
+  check_mt5_connection.py  MT5-Verbindung/Symbol/Kontraktgröße prüfen (keine Orders)
   run_backtest.py         CLI für Backtests auf historischen CSV-Daten
   run_live.py              CLI für Live-/Paper-Betrieb
 tests/                     pytest-Suite für Strategie, Risiko, Backtest
@@ -75,21 +78,55 @@ cp config/config.example.yaml config/config.yaml
 # config/config.yaml nach Bedarf anpassen (Symbol, Risiko, Broker)
 ```
 
-Für Live-Trading über MetaTrader 5 (nur Windows/Wine, MT5-Terminal
-erforderlich):
+## MetaTrader 5 verbinden
 
-```bash
-pip install MetaTrader5
-```
+Das `MetaTrader5`-Python-Paket funktioniert nur unter Windows (oder
+Wine) mit installiertem MT5-Terminal -- läuft dieses Repo z. B. in einer
+Linux-Umgebung, muss dieser Teil auf deiner eigenen Windows-Maschine
+laufen (`git clone`, dann die folgenden Schritte dort ausführen).
 
-Zugangsdaten kommen **nie** in die Config-Datei, sondern über
-Umgebungsvariablen:
+1. **MT5-Terminal installieren und einloggen** (Demokonto zum Start
+   empfohlen), z. B. das Terminal deines Brokers oder das offizielle
+   MetaTrader-5-Terminal.
 
-```bash
-export MT5_LOGIN=12345678
-export MT5_PASSWORD="..."
-export MT5_SERVER="BrokerName-Live"
-```
+2. **Python-Paket installieren:**
+
+   ```bash
+   pip install MetaTrader5
+   # oder: pip install -e ".[mt5]"
+   ```
+
+3. **Zugangsdaten** kommen **nie** in die Config-Datei, sondern über
+   Umgebungsvariablen (weglassen, wenn du im Terminal bereits eingeloggt
+   bist -- dann verbindet sich goldbot mit der laufenden Sitzung):
+
+   ```bash
+   export MT5_LOGIN=12345678
+   export MT5_PASSWORD="..."
+   export MT5_SERVER="BrokerName-Demo"
+   # falls das Terminal nicht automatisch gefunden wird:
+   export MT5_TERMINAL_PATH="C:\Program Files\MetaTrader 5\terminal64.exe"
+   ```
+
+4. **Verbindung prüfen, bevor irgendetwas live läuft** (platziert keine
+   Orders):
+
+   ```bash
+   python scripts/check_mt5_connection.py --config config/config.yaml
+   ```
+
+   Der Check verbindet sich, zeigt Kontostand/Equity, prüft ob dein
+   konfiguriertes Symbol (`strategy.symbol`, Default `XAUUSD`) beim
+   Broker existiert -- viele Broker nutzen andere Namen wie `XAUUSD.m`,
+   `XAUUSDm` oder `GOLD#`, der Check listet passende Kandidaten falls
+   nicht -- und ob `risk.contract_size` in deiner Config zum tatsächlichen
+   Kontraktgröße des Brokers passt. Eine falsche `contract_size` sorgt
+   für falsch berechnete Positionsgrößen, ohne dass es auffällt, also
+   diesen Check nicht überspringen.
+
+5. Erst danach `broker.kind: paper` gegen echte MT5-Kurse laufen lassen
+   (siehe unten), und erst nach ausreichend Beobachtung auf `mt5`
+   umstellen.
 
 ## Backtest
 
