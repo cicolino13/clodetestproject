@@ -125,13 +125,60 @@ python scripts/run_live.py --config config/config.yaml
 pytest
 ```
 
-## Nächste sinnvolle Schritte
+## Daten besorgen & Parameter kalibrieren
 
-- Eigene historische Gold-Tickdaten/M1-Daten besorgen und die
-  Strategie-Parameter (EMA/RSI/ATR-Perioden, Session-Filter) darauf
-  kalibrieren, statt die Defaults blind zu übernehmen.
+`scripts/fetch_yahoo_data.py` lädt echte historische Kursdaten über die
+öffentliche Yahoo-Finance-Chart-API (kein API-Key nötig). Es gibt keine
+kostenlose, dauerhafte Spot-XAUUSD-Quelle ohne Anmeldung; als liquider
+Proxy dient standardmäßig der COMEX-Gold-Future `GC=F`, der Spotgold eng
+folgt (kleiner, ungefähr konstanter Basis-Unterschied zu echten
+XAUUSD-Broker-Kursen):
+
+```bash
+python scripts/fetch_yahoo_data.py --symbol GC=F --range 8d  --interval 1m --out data/gc_1m.csv
+python scripts/fetch_yahoo_data.py --symbol GC=F --range 60d --interval 5m --out data/gc_5m.csv
+```
+
+Yahoo begrenzt die Historie bei feiner Auflösung (1m ≈ 8 Tage, 5m ≈ 60
+Tage). `scripts/calibrate.py` durchsucht dann einen Parameter-Grid
+(EMA-Perioden, RSI-Schwellen, ATR-SL/TP-Multiplikatoren,
+`max_holding_bars`), backtestet jede Kombination auf einem
+chronologischen Train-Split und bewertet die besten Kandidaten
+anschließend **out-of-sample** auf dem Test-Split:
+
+```bash
+python scripts/calibrate.py --data data/gc_1m.csv --out config/config.calibrated.yaml
+```
+
+### Ergebnis dieser Kalibrierung (Aug/Sep 2026, GC=F)
+
+Auf den aktuell abgerufenen Daten (8 Tage 1-Minuten- sowie 60 Tage
+5-Minuten-Bars) erreicht **keine** getestete Parameter-Kombination einen
+Out-of-Sample-Profit-Faktor über 1,0 (bester Wert: 0,90 auf 1m,
+0,99 auf 5m) — die Strategie ist auf diesen Daten nach realistischen
+Kosten (Spread/Slippage) im Trainings-Zeitraum bestenfalls ungefähr
+kostendeckend, im Test-Zeitraum leicht verlustträchtig. Die Ergebnisse
+liegen als `config/config.calibrated.yaml` bzw.
+`config/config.calibrated_5m.yaml` vor (inkl. Kalibrierungs-Zeitraum und
+Test-Kennzahlen im Datei-Header) — **nicht** als produktionsreife,
+profitable Konfiguration missverstehen.
+
+Das ist ein ehrliches, erwartbares Ergebnis für einen reinen
+EMA/RSI-Crossover auf kurzem, einzelnem Marktregime und sollte vor
+jedem Live-/Paper-Einsatz nicht ignoriert werden. Sinnvolle nächste
+Schritte, um einen echten Edge zu finden (oder das Fehlen eines Edges
+zu bestätigen):
+
+- Deutlich mehr und diversere Daten verwenden (mehrere Monate/Jahre,
+  verschiedene Volatilitätsregime), nicht nur ein einzelnes 8-Tage-Fenster.
 - Eine Handelssession-/Newsfilter-Komponente ergänzen (z. B. keine neuen
   Positionen kurz vor/nach US-Wirtschaftsdaten), da Gold um solche
-  Events herum sehr volatil und spread-lastig ist.
+  Events herum sehr volatil und spread-lastig ist — ein Großteil der
+  Verluste im Test-Lauf entsteht vermutlich durch Whipsaws in genau
+  solchen Phasen.
 - Slippage-/Spread-Annahmen im Paper-Broker anhand echter Broker-Daten
-  kalibrieren, bevor Backtest-Ergebnisse als belastbar gelten.
+  kalibrieren (aktuell nur Schätzwerte), bevor Backtest-Ergebnisse als
+  belastbar gelten.
+- Alternative oder zusätzliche Signale prüfen (z. B. Volatilitäts-/
+  Session-Filter, Mean-Reversion statt/zusätzlich zu Momentum), falls
+  der reine Crossover-Ansatz auf mehr Daten weiterhin keinen Edge zeigt.
